@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Windows;
 
+use App\Actions\CatalogServices\CreateCatalogService;
 use App\Enums\Currency;
 use App\Enums\ServiceType;
 use App\Livewire\Concerns\AuthorizesPermission;
@@ -57,7 +58,7 @@ class EditCatalogService extends Component
         $this->details = array_map(fn (mixed $value): string => (string) $value, $record->details ?? []);
     }
 
-    public function save(): void
+    public function save(CreateCatalogService $createCatalogService): void
     {
         $this->validate();
 
@@ -73,7 +74,7 @@ class EditCatalogService extends Component
         ];
 
         if ($this->serviceId === null) {
-            CatalogService::query()->create($attributes);
+            $createCatalogService->handle($attributes);
         } else {
             CatalogService::query()->findOrFail($this->serviceId)->update($attributes);
         }

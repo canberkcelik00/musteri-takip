@@ -37,7 +37,7 @@ it('shows and runs the write tools only for a connection the user gave write acc
     mcpAs($admin, McpAccess::ReadWrite)->tools()->assertRegistered([CreateTask::class, CompleteTask::class, RecordPayment::class]);
 });
 
-it('offers no delete, cancel, archive or undo tool', function () {
+it('offers only the two delete tools for unused records and no cancel, archive or undo tool', function () {
     ['token' => $token] = claudeConnects(User::factory()->admin()->create(), McpAccess::ReadWrite);
 
     $names = collect($this->withToken($token)
@@ -45,9 +45,11 @@ it('offers no delete, cancel, archive or undo tool', function () {
         ->assertOk()
         ->json('result.tools'))->pluck('name');
 
-    expect($names)->toHaveCount(11)
-        ->toContain('create-task', 'complete-task', 'record-payment')
-        ->and($names->filter(fn (string $name): bool => preg_match('/delete|cancel|archive|undo|remove|reopen/', $name) === 1))->toBeEmpty();
+    expect($names)->toHaveCount(17)
+        ->toContain('create-task', 'complete-task', 'record-payment', 'create-catalog-service', 'assign-service', 'update-charge')
+        ->and($names->filter(fn (string $name): bool => preg_match('/delete/', $name) === 1)->values()->all())
+        ->toBe(['delete-customer-service', 'delete-catalog-service'])
+        ->and($names->filter(fn (string $name): bool => preg_match('/cancel|archive|undo|remove|reopen/', $name) === 1))->toBeEmpty();
 });
 
 it('does not let a developer record a payment', function () {

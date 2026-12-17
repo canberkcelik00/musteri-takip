@@ -24,7 +24,7 @@ return [
         'heading' => '":name" bağlanmak istiyor',
         'lead' => 'Onaylarsanız bu uygulama Claude üzerinden müşteri, borç, ödeme, iş ve takvim verilerinizi okuyabilir; rolünüzün izin vermediği veriyi göremez.',
         'read_only' => 'Bağlantı yalnız okuma izniyle başlar. Yazmayı Profil sayfanızdan açabilirsiniz.',
-        'no_delete' => 'Hiçbir uygulama bir şeyi silemez, iptal edemez veya geri alamaz.',
+        'no_delete' => 'Hiçbir uygulama bir şeyi iptal edemez veya geri alamaz; silme yalnız hiç kullanılmamış hizmetlerle sınırlıdır.',
         'returns_to' => 'Onaydan sonra şu adrese dönülür:',
         'signed_in_as' => 'Giriş yapan:',
         'approve' => 'Onayla',

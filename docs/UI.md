@@ -204,7 +204,7 @@ Sunucuya bağlı hosting hizmetinin kullanımı **hizmetin düzenleme formuna g�
 ### Onay ekranı: Claude bağlantısı (Faz 18, U-43)
 
 - Giriş ekranı gibi ortada tek cam kart (`layouts/guest` görünümü); Livewire sayfası değil, Passport'un onay sayfasıdır. Giriş yapılmamışsa önce giriş ekranı açılır, giriş sonrası bu ekrana dönülür.
-- İçerik: "… bağlanmak istiyor" başlığı (uygulama adı), müşteri ve para verilerinin okunabileceğini anlatan tek cümle, "Bağlantı yalnız okuma izniyle başlar; yazmayı Profil'den açabilirsiniz." ve "Hiçbir uygulama bir şeyi silemez, iptal edemez veya geri alamaz." notları, giriş yapan e-posta ve onaydan sonra dönülecek alan adı.
+- İçerik: "… bağlanmak istiyor" başlığı (uygulama adı), müşteri ve para verilerinin okunabileceğini anlatan tek cümle, "Bağlantı yalnız okuma izniyle başlar; yazmayı Profil'den açabilirsiniz." ve "Hiçbir uygulama bir şeyi iptal edemez veya geri alamaz; silme yalnız hiç kullanılmamış hizmetlerle sınırlıdır." notları, giriş yapan e-posta ve onaydan sonra dönülecek alan adı.
 - İki düğme, yan yana: **Reddet** (ikincil) ve **Onayla** (birincil, ekranın tek dolu düğmesi). Reddetmek hiçbir şey vermez.
 ### Tablolar (tüm listeler)
 

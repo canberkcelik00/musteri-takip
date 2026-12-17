@@ -367,19 +367,19 @@ Kullanıcı kendi Claude'undan (masaüstü uygulamanın sohbeti, claude.ai, tele
 
 - Bağlantı kullanıcının **rolünün izinleriyle** çalışır: izni olmayan araç Claude'a hiç listelenmez ve çağrılamaz. Yazılımcı parayı burada da görmez.
 - Yazma araçları yalnız kullanıcının yazmaya izin verdiği bağlantıda bulunur.
-- **Silme, iptal, arşivleme ve geri alma aracı yoktur**; bunlar yalnız panelden yapılır.
+- **İptal, arşivleme ve geri alma aracı yoktur**; bunlar yalnız panelden yapılır. Silme aracı yalnız iki tane vardır (U-44): borcu olmayan müşteri hizmeti ve hiçbir yerde kullanılmayan katalog hizmeti; kullanımdaki kayıt silinmez, araç hata döner.
 
 **Araçlar**
 
 - **Okuma:** Bugün özeti (dört sayı ve yapılacaklar), müşteri arama (ad, alan adı, telefon; arşivliler istenirse), müşteri kartı (hizmetler, ilgili kişiler, açık borç), müşteri kullanımı (bağlı hosting hesabı başına disk, aylık trafik, dosya sayısı, e-posta ve veritabanı sayaçları, e-posta kutuları ve veritabanı boyutları; uygulamanın son okuduğu kayıtlı değerlerdir, sunucuya gidilmez; "Kullanım" penceresi gibi `services.view` ister), borç listesi (açık / gecikmiş, müşteri, tarih aralığı; para birimi başına toplam), ödeme listesi (tarih aralığı, müşteri), iş listesi (açık / bana atanan), takvim (en çok 92 günlük aralık). Listeler en çok 50 satır döner.
-- **Yazma (yazmaya izin verilen bağlantı):** iş ekleme, iş bitirme, ödeme kaydetme (otomatik dağıtım; elle dağıtım yok). Kayıtta "kim yaptı" bağlantının sahibidir; atama e-postası ve diğer kurallar paneldeki gibi işler.
+- **Yazma (yazmaya izin verilen bağlantı):** iş ekleme, iş bitirme, ödeme kaydetme (otomatik dağıtım; elle dağıtım yok), kataloğa hizmet ekleme (`catalog.manage`), müşteriye hizmet ya da paket bağlama (`services.manage`; ilk dönem borcu paneldeki gibi oluşur), açık borcun tutarını ve vade tarihini düzenleme (`money.manage`; dağıtımı olan borcun tutarı değişmez), borcu olmayan müşteri hizmetini silme (`services.manage`) ve kullanılmayan katalog hizmetini silme (`catalog.manage`). İlgili kişi araçları yoktur. Hizmet bağlamak için katalog ve paket numaralarını veren bir okuma aracı (katalog listesi, `services.view`) da vardır. Kayıtta "kim yaptı" bağlantının sahibidir; atama e-postası ve diğer kurallar paneldeki gibi işler.
 
 **Kurallar**
 
 - Araç yanıtı yalnız gereken alanları içerir; şifre, token, sunucu API anahtarı gibi gizli bilgiler hiçbir yanıtta bulunmaz. Para tutarları para birimi başına ayrı verilir, toplanmaz.
 - Her araç çağrısı ayrı bir günlük dosyasına yazılır (kullanıcı, bağlı uygulamanın adı ve kimliği, araç, zaman); yazma araçlarında girilen değerler de yazılır.
 - **Veri çıkışı:** Araç yanıtındaki müşteri bilgileri kullanıcının Claude hesabına (Anthropic) gider. Bu, bağlantıyı onaylayan kullanıcının bilinçli seçimidir; onay ekranı ve Profil'deki bölüm bunu belirtir.
-- **Kapsam dışı:** sunucuda komut ya da dosya işlemi, rapor dışa aktarma, silme/iptal araçları, Claude dışındaki uygulamalar için bağlantı kuralları (geri dönüş adresi yalnız Claude'a açıktır).
+- **Kapsam dışı:** sunucuda komut ya da dosya işlemi, rapor dışa aktarma, iptal/arşivleme/geri alma araçları ve yukarıdaki iki silme dışındaki silme, Claude dışındaki uygulamalar için bağlantı kuralları (geri dönüş adresi yalnız Claude'a açıktır).
 
 ## Veri modeli
 
