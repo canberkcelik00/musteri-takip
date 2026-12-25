@@ -2,6 +2,7 @@
 
 namespace App\Actions\Servers;
 
+use App\Enums\CustomerServiceStatus;
 use App\Enums\ServerType;
 use App\Enums\UsageLevel;
 use App\Models\CustomerServiceItem;
@@ -94,7 +95,8 @@ class BuildServerUsageReport
 
     /**
      * The customers whose services are linked to each account of the server, by cPanel user;
-     * a customer that is archived is still named, marked as such.
+     * a customer that is archived is still named, marked as such. When an active service holds
+     * the account, customers of cancelled services on it are left out.
      *
      * @param  list<string>  $usernames
      * @return Collection<int|string, array<int, array{id: int, short_name: string, archived: bool}>>
@@ -108,6 +110,10 @@ class BuildServerUsageReport
             ->get()
             ->groupBy('remote_key')
             ->map(fn (Collection $items): array => $items
+                ->when(
+                    $items->contains(fn (CustomerServiceItem $item): bool => $item->customerService->status === CustomerServiceStatus::Active),
+                    fn (Collection $items): Collection => $items->filter(fn (CustomerServiceItem $item): bool => $item->customerService->status === CustomerServiceStatus::Active),
+                )
                 ->map(fn (CustomerServiceItem $item) => $item->customerService->customer)
                 ->unique('id')
                 ->sortBy('short_name')

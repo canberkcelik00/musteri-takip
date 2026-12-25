@@ -38,11 +38,18 @@ class BuildUsageReport
      * all of them (a customer card lists many hosting items; one query per item made it slow).
      *
      * @param  Collection<int, CustomerServiceItem>  $items  with `server` loaded
-     * @return array<int, UsageReport> keyed by item id; an item without a linked account has none
+     * @return array<int, UsageReport> keyed by item id; an item without a linked account has none,
+     *                                 nor one of a cancelled service whose account an active service now holds
      */
     public function handleMany(Collection $items): array
     {
         $linked = $items->filter(fn (CustomerServiceItem $item): bool => $item->server instanceof Server && $item->remote_key !== null);
+        $held = LinkedAccounts::heldByActiveService($linked->pluck('server_id')->unique()->all());
+        $linked = $linked->filter(function (CustomerServiceItem $item) use ($held): bool {
+            $holders = $held[LinkedAccounts::keyOf((int) $item->server_id, (string) $item->remote_key)] ?? null;
+
+            return $holders === null || in_array($item->id, $holders, true);
+        });
 
         if ($linked->isEmpty()) {
             return [];

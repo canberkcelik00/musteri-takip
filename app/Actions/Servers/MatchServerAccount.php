@@ -14,13 +14,17 @@ use Illuminate\Database\Eloquent\Builder;
 class MatchServerAccount
 {
     /**
-     * Where a server account stands on our side: an item already linked to it, an unlinked active
+     * Where a server account stands on our side: an item of an active service already linked to
+     * it (a cancelled service's link does not count), an unlinked active
      * hosting item with the same domain (WHM: or cPanel username) to link, or nothing (new).
      * Read-only; the import and its preview share this so they always agree.
      */
     public function handle(Server $server, RemoteAccount $account): AccountMatch
     {
-        $isLinked = $server->customerServiceItems()->where('remote_key', $account->key)->exists();
+        $isLinked = $server->customerServiceItems()
+            ->where('remote_key', $account->key)
+            ->whereHas('customerService', fn (Builder $query): Builder => $query->where('status', CustomerServiceStatus::Active))
+            ->exists();
 
         if ($isLinked) {
             return new AccountMatch(AccountMatchKind::AlreadyLinked);

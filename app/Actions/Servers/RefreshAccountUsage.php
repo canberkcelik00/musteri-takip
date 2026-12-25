@@ -2,14 +2,17 @@
 
 namespace App\Actions\Servers;
 
+use App\Enums\CustomerServiceStatus;
 use App\Exceptions\RemoteServerError;
 use App\Models\AccountUsage;
 use App\Models\CustomerServiceItem;
 use App\Models\Mailbox;
 use App\Models\Server;
+use App\Support\Servers\LinkedAccounts;
 use App\Support\Servers\RemoteAccount;
 use App\Support\Servers\RemoteAccountUsage;
 use App\Support\Servers\ServerApiClient;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -56,8 +59,12 @@ class RefreshAccountUsage
         ]);
 
         if ($usage->domains !== null) {
+            // With an active service on the account, a cancelled one's item keeps its old list.
+            $isHeld = isset(LinkedAccounts::heldByActiveService([$server->id])[LinkedAccounts::keyOf($server->id, $username)]);
+
             CustomerServiceItem::query()
                 ->where(['server_id' => $server->getKey(), 'remote_key' => $username])
+                ->when($isHeld, fn (Builder $query): Builder => $query->whereHas('customerService', fn (Builder $query): Builder => $query->where('status', CustomerServiceStatus::Active)))
                 ->update(['remote_domains' => json_encode($usage->domains)]);
         }
 

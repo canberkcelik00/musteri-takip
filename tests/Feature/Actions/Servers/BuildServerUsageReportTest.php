@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Servers\BuildServerUsageReport;
+use App\Enums\CustomerServiceStatus;
 use App\Enums\RemoteServerErrorReason;
 use App\Enums\SettingKey;
 use App\Enums\UsageLevel;
@@ -104,6 +105,18 @@ it('names the customer an account is linked to and leaves the others unlinked', 
     expect($rows['logi']->customers)->toBe([['id' => $service->customer_id, 'short_name' => $service->customer->short_name, 'archived' => false]])
         ->and($rows['askida']->customers)->toBe([])
         ->and([$report->linkedCount, $report->unlinkedCount])->toBe([1, 1]);
+});
+
+it('names only the customer of the active service when a cancelled one holds the same account', function () {
+    $server = Server::factory()->whm()->create();
+    ServerUsage::factory()->create(['server_id' => $server->id]);
+    $old = UsageScenario::linkedService($server, 'logi');
+    $old->update(['status' => CustomerServiceStatus::Cancelled, 'cancelled_on' => today()]);
+    $new = UsageScenario::linkedService($server, 'logi');
+
+    $rows = collect(app(BuildServerUsageReport::class)->handle($server)->accounts)->keyBy('username');
+
+    expect(array_column($rows['logi']->customers, 'id'))->toBe([$new->customer_id]);
 });
 
 it('still names an archived customer, marked as archived', function () {

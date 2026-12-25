@@ -5,6 +5,7 @@ namespace App\Actions\Servers;
 use App\Actions\Customers\CreateCustomer;
 use App\Actions\CustomerServices\AssignCustomerService;
 use App\Enums\AccountMatchKind;
+use App\Enums\CustomerServiceStatus;
 use App\Enums\ServerType;
 use App\Models\CatalogService;
 use App\Models\Customer;
@@ -15,6 +16,7 @@ use App\Support\Servers\RemoteAccount;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -29,11 +31,12 @@ class ImportServerAccounts
     /**
      * Turn a server's accounts into customers and customer services, one transaction per account,
      * so a failing account is reported by its key and the others still go through. Matching is by
-     * `server_id` + `remote_key`; a linked account is left alone, an unlinked active hosting item
+     * `server_id` + `remote_key`; an account linked to an active service is left alone, an unlinked active hosting item
      * with the same domain (WHM: or cPanel username) is linked instead of duplicated, and a short
      * name that already exists gets the service added. Suspended accounts are skipped. No charge
      * is created: the period starts on the anniversary covering today, so renewal runs as usual.
-     * Linked items the server no longer lists are only reported.
+     * Linked items the server no longer lists are only reported, and only those of an active
+     * service whose customer is not archived.
      *
      * @param  iterable<RemoteAccount>  $accounts
      * @param  CarbonInterface|null  $cpanelStartDate  Start date for accounts without one (cPanel domains).
@@ -84,6 +87,9 @@ class ImportServerAccounts
 
         $missingOnServer = $server->customerServiceItems()
             ->whereNotIn('remote_key', $seen)
+            ->whereHas('customerService', fn (Builder $query): Builder => $query
+                ->where('status', CustomerServiceStatus::Active)
+                ->whereHas('customer', fn (Builder $query): Builder => $query->notArchived()))
             ->pluck('remote_key')
             ->all();
 
@@ -97,6 +103,9 @@ class ImportServerAccounts
      */
     private function importAccount(Server $server, RemoteAccount $account, CarbonInterface $startDate, string $name): array
     {
+        // Serialises concurrent pulls, so one account cannot be imported twice.
+        Server::query()->whereKey($server->getKey())->lockForUpdate()->first();
+
         $match = $this->matchServerAccount->handle($server, $account);
 
         if ($match->kind === AccountMatchKind::AlreadyLinked) {

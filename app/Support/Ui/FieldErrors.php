@@ -33,6 +33,7 @@ final class FieldErrors
             CustomerServiceErrorReason::StartDateBeforePreviousPeriodEnd => 'start_date',
             CustomerServiceErrorReason::ItemNotInSoldService,
             CustomerServiceErrorReason::CustomerArchived,
+            CustomerServiceErrorReason::ServerAccountInUse,
             CustomerServiceErrorReason::CancelledServiceLocked => null,
 
             QuoteErrorReason::RecipientRequired => 'recipient_name',

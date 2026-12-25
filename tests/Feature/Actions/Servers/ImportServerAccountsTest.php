@@ -1,8 +1,15 @@
 <?php
 
+use App\Actions\CustomerServices\CancelCustomerService;
+use App\Actions\CustomerServices\ReactivateCustomerService;
+use App\Actions\Servers\BuildUsageReport;
 use App\Actions\Servers\ImportServerAccounts;
+use App\Actions\Servers\MatchServerAccount;
+use App\Actions\Servers\RefreshAccountUsage;
+use App\Enums\AccountMatchKind;
 use App\Enums\CustomerServiceStatus;
 use App\Enums\ServiceType;
+use App\Exceptions\InvalidCustomerService;
 use App\Models\CatalogService;
 use App\Models\Charge;
 use App\Models\Customer;
@@ -11,6 +18,8 @@ use App\Models\CustomerServiceItem;
 use App\Models\Server;
 use App\Support\Servers\RemoteAccount;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 
 function serverAccount(string $domain = 'ornek.com', ?string $username = 'ornek', ?string $package = 'gold', ?string $start = '2024-03-15', bool $suspended = false, ?string $email = 'info@ornek.com', ?string $key = null): RemoteAccount
 {
@@ -238,6 +247,32 @@ it('reports linked items the server no longer lists without touching them', func
         ->and(CustomerServiceItem::query()->count())->toBe(2);
 });
 
+it('does not report the missing account of a cancelled service', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    $action = app(ImportServerAccounts::class);
+    $action->handle($server, [serverAccount(), serverAccount('diger.com', 'diger')]);
+    CustomerServiceItem::query()->where('remote_key', 'diger')->sole()
+        ->customerService->update(['status' => CustomerServiceStatus::Cancelled, 'cancelled_on' => '2026-10-20']);
+
+    $result = $action->handle($server, [serverAccount()]);
+
+    expect($result->missingOnServer)->toBe([]);
+});
+
+it('does not report the missing account of an archived customer', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    $action = app(ImportServerAccounts::class);
+    $action->handle($server, [serverAccount(), serverAccount('diger.com', 'diger')]);
+    CustomerServiceItem::query()->where('remote_key', 'diger')->sole()
+        ->customerService->customer->archive();
+
+    $result = $action->handle($server, [serverAccount()]);
+
+    expect($result->missingOnServer)->toBe([]);
+});
+
 it('uses the chosen name for the customer, the contact and the item domain', function () {
     $server = Server::factory()->whm()->create();
     hostingCatalogFor($server);
@@ -286,4 +321,107 @@ it('lets the next renewal charge come from the normal rule', function () {
 
     expect($charge->is_renewal)->toBeTrue()
         ->and($charge->period_start->toDateString())->toBe('2027-03-15');
+});
+
+/**
+ * Imports the default account, cancels its service and imports it again, as when a deleted
+ * account is opened anew under the same username. Returns the two items, old one first.
+ *
+ * @return array{0: CustomerServiceItem, 1: CustomerServiceItem}
+ */
+function reopenedAccount(Server $server): array
+{
+    $action = app(ImportServerAccounts::class);
+    $action->handle($server, [serverAccount()]);
+    $old = CustomerServiceItem::query()->sole();
+    app(CancelCustomerService::class)->handle($old->customerService);
+    $action->handle($server, [serverAccount()]);
+
+    return [$old->refresh(), CustomerServiceItem::query()->whereKeyNot($old->id)->sole()];
+}
+
+it('imports an account held only by a cancelled service as new and leaves the old service alone', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    $action = app(ImportServerAccounts::class);
+    $action->handle($server, [serverAccount()]);
+    $old = CustomerServiceItem::query()->sole();
+    app(CancelCustomerService::class)->handle($old->customerService);
+    $before = [$old->refresh()->getAttributes(), $old->customerService->getAttributes()];
+
+    expect(app(MatchServerAccount::class)->handle($server, serverAccount())->kind)->toBe(AccountMatchKind::New);
+
+    $result = $action->handle($server, [serverAccount()]);
+    $old->refresh();
+    $new = CustomerServiceItem::query()->whereKeyNot($old->id)->sole();
+
+    expect($result->created)->toBe(['ornek'])
+        ->and($result->errors)->toBe([])
+        ->and([$old->getAttributes(), $old->customerService->getAttributes()])->toBe($before)
+        ->and($new->remote_key)->toBe('ornek')
+        ->and($new->customerService->status)->toBe(CustomerServiceStatus::Active)
+        ->and($action->handle($server, [serverAccount()])->alreadyLinked)->toBe(['ornek'])
+        ->and(CustomerServiceItem::query()->count())->toBe(2);
+});
+
+it('keeps an account linked while its service is active even if the customer is archived', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    app(ImportServerAccounts::class)->handle($server, [serverAccount()]);
+    Customer::query()->sole()->archive();
+
+    expect(app(MatchServerAccount::class)->handle($server, serverAccount())->kind)->toBe(AccountMatchKind::AlreadyLinked);
+});
+
+it('reports an error when the reopened account is named after an archived customer', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    $action = app(ImportServerAccounts::class);
+    $action->handle($server, [serverAccount()]);
+    app(CancelCustomerService::class)->handle(CustomerServiceItem::query()->sole()->customerService);
+    Customer::query()->sole()->archive();
+
+    $result = $action->handle($server, [serverAccount()]);
+
+    expect($result->errors)->toBe(['ornek' => __('customer_services.customer_archived')])
+        ->and(CustomerServiceItem::query()->count())->toBe(1);
+});
+
+it('refuses to reactivate a service whose account another active service now holds', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    [$old, $new] = reopenedAccount($server);
+    $reactivate = app(ReactivateCustomerService::class);
+
+    expect(fn () => $reactivate->handle($old->customerService))->toThrow(InvalidCustomerService::class, 'ornek')
+        ->and($old->customerService->refresh()->status)->toBe(CustomerServiceStatus::Cancelled);
+
+    app(CancelCustomerService::class)->handle($new->customerService);
+    $reactivate->handle($old->customerService);
+
+    expect($old->customerService->refresh()->status)->toBe(CustomerServiceStatus::Active);
+});
+
+it('shows the usage and the domains of a reopened account only on the service that holds it', function () {
+    $server = Server::factory()->whm()->create();
+    hostingCatalogFor($server);
+    [$old, $new] = reopenedAccount($server);
+    $old->forceFill(['remote_domains' => ['eski.com']])->save();
+
+    $reports = app(BuildUsageReport::class)->handleMany(CustomerServiceItem::query()->with('server')->get());
+
+    expect(array_keys($reports))->toBe([$new->id]);
+
+    Http::fake(function (Request $request) {
+        $data = match (true) {
+            str_contains($request->url(), 'list_domains') => ['main_domain' => 'yeni.com'],
+            default => [],
+        };
+
+        return Http::response(['metadata' => ['result' => 1], 'data' => ['uapi' => ['status' => 1, 'data' => $data]]]);
+    });
+    app(RefreshAccountUsage::class)->handle($server, 'ornek');
+
+    expect($new->refresh()->remote_domains)->toBe(['yeni.com'])
+        ->and($old->refresh()->remote_domains)->toBe(['eski.com']);
 });

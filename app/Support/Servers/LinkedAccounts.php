@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Collection;
  * (`server_id` + `remote_key`), while its service is active and neither its customer nor its
  * server is archived. The one place that says which items, and which account of the server each
  * one belongs to; the refresh and the warnings both read it.
+ *
+ * An account has at most one active service on it. A cancelled service keeps its link, so the
+ * same account can also be on items of cancelled services; {@see heldByActiveService()}.
  */
 final class LinkedAccounts
 {
@@ -31,6 +34,25 @@ final class LinkedAccounts
                 ->whereHas('customer', fn (Builder $query): Builder => $query->notArchived()))
             ->with(['server', 'customerService.customer'])
             ->get();
+    }
+
+    /**
+     * The linked accounts of the servers that an active service holds, its customer archived or
+     * not: the ids of the holding items, keyed by "serverId|remoteKey".
+     *
+     * @param  array<int, int|null>  $serverIds
+     * @return array<string, list<int>>
+     */
+    public static function heldByActiveService(array $serverIds): array
+    {
+        return CustomerServiceItem::query()
+            ->whereIn('server_id', $serverIds)
+            ->whereNotNull('remote_key')
+            ->whereHas('customerService', fn (Builder $query): Builder => $query->where('status', CustomerServiceStatus::Active))
+            ->get(['id', 'server_id', 'remote_key'])
+            ->groupBy(fn (CustomerServiceItem $item): string => self::keyOf((int) $item->server_id, (string) $item->remote_key))
+            ->map(fn (Collection $items): array => $items->modelKeys())
+            ->all();
     }
 
     /**

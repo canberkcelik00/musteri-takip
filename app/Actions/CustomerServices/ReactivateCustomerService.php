@@ -7,6 +7,8 @@ use App\Enums\CustomerServiceStatus;
 use App\Exceptions\InvalidCustomerService;
 use App\Models\Charge;
 use App\Models\CustomerService;
+use App\Models\Server;
+use App\Support\Servers\LinkedAccounts;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -27,7 +29,8 @@ class ReactivateCustomerService
      * the previous end date) is required and the first period's charge is created as on
      * assignment, or reopened when that period's charge was cancelled; the time spent
      * cancelled is never charged. A free service gets no charge reopened or created. The renewal charge is created at once when due. A
-     * service of an archived customer cannot be reactivated. Returns the reopened or
+     * service of an archived customer cannot be reactivated, nor one whose server account
+     * another active service holds by now. Returns the reopened or
      * created charges; calling it on an active service does nothing.
      *
      * @param  array{start_date?: string, create_first_charge?: bool, reopen_upcoming_charge?: bool}  $attributes
@@ -50,6 +53,8 @@ class ReactivateCustomerService
             if ($customerService->customer->isArchived()) {
                 throw InvalidCustomerService::customerArchived();
             }
+
+            $this->ensureServerAccountsAreFree($customerService);
 
             $reopenUpcomingCharge = ($attributes['reopen_upcoming_charge'] ?? true) && ! $customerService->is_free;
             $today = Carbon::today(config('app.timezone'))->toDateString();
@@ -77,6 +82,28 @@ class ReactivateCustomerService
 
             return collect(array_values(array_filter($charges)));
         });
+    }
+
+    /**
+     * @throws InvalidCustomerService
+     */
+    private function ensureServerAccountsAreFree(CustomerService $customerService): void
+    {
+        $linked = $customerService->items()->whereNotNull('server_id')->whereNotNull('remote_key')->get();
+
+        if ($linked->isEmpty()) {
+            return;
+        }
+
+        $serverIds = $linked->pluck('server_id')->unique()->all();
+        Server::query()->whereKey($serverIds)->lockForUpdate()->get();
+        $held = LinkedAccounts::heldByActiveService($serverIds);
+
+        foreach ($linked as $item) {
+            if (isset($held[LinkedAccounts::keyOf((int) $item->server_id, (string) $item->remote_key)])) {
+                throw InvalidCustomerService::serverAccountInUse((string) $item->remote_key);
+            }
+        }
     }
 
     /**

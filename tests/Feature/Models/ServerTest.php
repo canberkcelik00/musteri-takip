@@ -59,15 +59,14 @@ it('is in use once a catalog service or an item was pulled from it', function ()
     expect($other->isInUse())->toBeTrue();
 });
 
-it('does not allow the same package or account twice on one server', function () {
+it('does not allow the same package twice on one server but lets an account be on two items', function () {
     $server = Server::factory()->create();
     CatalogService::factory()->create(['server_id' => $server->id, 'remote_package' => 'gold']);
-    CustomerServiceItem::factory()->create(['server_id' => $server->id, 'remote_key' => 'logi']);
+    CustomerServiceItem::factory()->count(2)->create(['server_id' => $server->id, 'remote_key' => 'logi']);
 
     expect(fn () => CatalogService::factory()->create(['server_id' => $server->id, 'remote_package' => 'gold']))
         ->toThrow(QueryException::class)
-        ->and(fn () => CustomerServiceItem::factory()->create(['server_id' => $server->id, 'remote_key' => 'logi']))
-        ->toThrow(QueryException::class);
+        ->and(CustomerServiceItem::query()->where('remote_key', 'logi')->count())->toBe(2);
 });
 
 it('allows many unlinked catalog services and items', function () {

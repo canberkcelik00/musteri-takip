@@ -32,6 +32,11 @@ class InvalidCustomerService extends DomainException
         return new self(__('customer_services.customer_archived'), CustomerServiceErrorReason::CustomerArchived);
     }
 
+    public static function serverAccountInUse(string $account): self
+    {
+        return new self(__('customer_services.server_account_in_use', ['account' => $account]), CustomerServiceErrorReason::ServerAccountInUse);
+    }
+
     public static function startDateRequired(): self
     {
         return new self(__('customer_services.start_date_required'), CustomerServiceErrorReason::StartDateRequired);

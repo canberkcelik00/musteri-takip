@@ -5,6 +5,7 @@ return [
     'item_not_in_sold_service' => 'Kalem bilgisi, atanan hizmette veya pakette olmayan bir hizmete ait.',
     'period_already_ended' => 'Başlangıç tarihi olarak hizmetin şu anki döneminin başlangıcını girin.',
     'customer_archived' => 'Önce müşteriyi arşivden çıkarın.',
+    'server_account_in_use' => 'Sunucudaki ":account" hesabı başka bir aktif hizmete bağlı; bu hizmet yeniden aktif edilemez.',
     'start_date_required' => 'Dönemi sona ermiş hizmeti yeniden aktif etmek için yeni başlangıç tarihi girin.',
     'start_date_before_previous_period_end' => 'Yeni başlangıç tarihi önceki dönemin bitişinden önce olamaz.',
     'end_date_not_after_start_date' => 'Bitiş tarihi başlangıç tarihinden sonra olmalıdır.',
