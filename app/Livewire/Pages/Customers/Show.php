@@ -137,6 +137,7 @@ class Show extends Component
             'openDebt' => $canSeeMoney ? $customer->openChargeTotals() : [],
             'creditBalance' => $canSeeMoney ? $customer->creditBalances() : [],
             'inUse' => $customer->isInUse(),
+            'canPurge' => Auth::user()?->can(Permission::CustomersManage->value) === true && Auth::user()->can(Permission::MoneyManage->value),
             'canSeeMoney' => $canSeeMoney,
             'openTasks' => $canSeeTasks ? $customer->tasks()->open()->orderForList()->with('assignee')->limit(5)->get() : new Collection,
             'upcomingEvents' => $canSeeEvents ? app(ListCustomerEvents::class)->handle($customer) : [],

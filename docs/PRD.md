@@ -444,6 +444,7 @@ Sunucu bağlantıları için `servers` tablosu (Faz 8), kullanım önbelleği i�
 
 - Hiç borcu veya ödemesi olmayan kayıtlar gerçekten silinebilir.
 - Borcu veya ödemesi olan kayıtlar silinmez, arşivlenir: listelerden ve uyarılardan kaybolur, geçmişiyle sistemde durur, arşivden geri alınabilir. Müşteri hizmetlerinde bunun karşılığı iptaldir.
+- **Tek istisna, arşivli müşteri (G-19.2, U-46):** Geçmişi olan arşivli müşteri kartından "Kalıcı olarak sil" ile tüm geçmişiyle (kişiler, hizmetler, borçlar, ödemeler, teklifler, işler, takvim etkinlikleri) silinebilir. Geri alınamaz; pencere silinecekleri sayar ve müşterinin kısa adını yazdırır. `customers.manage` ve `money.manage` ister. Sunucuya dokunulmaz.
 - Yanlış girilmiş ödeme silinebilir; dağıtımları geri alınır ve kapattığı borçlar tekrar açık hale gelir.
 
 ## Teknik kararlar ve Claude Code ile çalışma

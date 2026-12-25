@@ -677,6 +677,10 @@ Karar (kullanıcı, U-42, T-188, U-43): uygulama `/mcp` adresinde bir MCP sunucu
   - Yapılacak: PRD "Gecikmiş borçlar ve uyarı e-postaları" (U-45): `SendSiteAlerts`, `SendDueAlerts`, `SendProblemAlerts`; `sent_alerts`; özetin kaldırılması; bildirim adresi listesi.
   - Kabul: Her olay bir kez gider, aynı çalışmadakiler tek e-postada; gönderim hata verirse yeniden denenir; arşivli müşteri ve iptal edilmiş hizmet gitmez; bütün adresler alır, yanıt ilk adrese gelir; geçersiz adres reddedilir (testli).
 
+- [x] **G-19.2 Arşivli müşteriyi kalıcı silme** — Bağımlılık: G-10.3
+  - Yapılacak: `PurgeCustomer` Action'ı, `purge-customer` penceresi, arşivli müşteri kartında düğme (U-46).
+  - Kabul: Geçmişi olan arşivli müşteri tamamen silinir; arşivsiz silinemez; başka müşterinin kaydına dokunulmaz; iki izinden biri yoksa düğme yok ve pencere açılmaz; ad tutmazsa silinmez; hata olursa hiçbir şey silinmez (testli).
+
 ## Faz 7 ve sonrası
 
 Fiyat/tarih geçmişi, %50 ön ödeme kuralı ve sonraki fazların görevleri, sistem bir süre kullanıldıktan sonra yazılacak. Böylece gerçek kullanımdan çıkan ihtiyaçlar planlamaya dahil edilir.

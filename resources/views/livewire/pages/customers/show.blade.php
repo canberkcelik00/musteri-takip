@@ -383,6 +383,9 @@
         @else
             <x-ui.button x-on:click="{!! Js::openWindow('confirm', ['action' => 'archive-customer', 'id' => $customer->id]) !!}">{{ __('archive.archive') }}</x-ui.button>
         @endif
+        @if ($customer->isArchived() && $inUse && $canPurge)
+            <x-ui.button variant="danger" x-on:click="{!! Js::openWindow('purge-customer', ['customer' => $customer->id]) !!}">{{ __('customers.purge') }}</x-ui.button>
+        @endif
         @unless ($inUse)
             <x-ui.button variant="danger" x-on:click="{!! Js::openWindow('confirm', ['action' => 'delete-customer', 'id' => $customer->id]) !!}">{{ __('customers.delete') }}</x-ui.button>
         @endunless

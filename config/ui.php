@@ -24,6 +24,7 @@ use App\Livewire\Windows\InviteUser;
 use App\Livewire\Windows\MarkFree;
 use App\Livewire\Windows\OpenQuote;
 use App\Livewire\Windows\PullFromServer;
+use App\Livewire\Windows\PurgeCustomer;
 use App\Livewire\Windows\ReactivateService;
 use App\Livewire\Windows\RecordPayment;
 use App\Livewire\Windows\RemoveFree;
@@ -51,6 +52,7 @@ return [
         'create-customer' => 'customers.manage',
         'edit-customer' => 'customers.manage',
         'contact' => 'customers.manage',
+        'purge-customer' => 'money.manage',
         'assign-service' => 'services.manage',
         'edit-service' => 'services.manage',
         'mark-free' => 'services.manage',
@@ -86,6 +88,7 @@ return [
         'create-customer' => CreateCustomer::class,
         'edit-customer' => EditCustomer::class,
         'contact' => Contact::class,
+        'purge-customer' => PurgeCustomer::class,
         'assign-service' => AssignService::class,
         'edit-service' => EditService::class,
         'mark-free' => MarkFree::class,
