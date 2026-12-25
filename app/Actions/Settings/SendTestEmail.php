@@ -9,9 +9,9 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Send a test e-mail to the saved notification address, with the same mail settings the digest
- * uses. Sent synchronously: there is no queue worker on the hosting. The saved address is used
- * on purpose, so the test proves the address the digest will actually go to.
+ * Send a test e-mail to the saved notification addresses, with the same mail settings the alerts
+ * use. Sent synchronously: there is no queue worker on the hosting. The saved addresses are used
+ * on purpose, so the test proves where the alerts will actually go.
  */
 class SendTestEmail
 {
@@ -21,19 +21,17 @@ class SendTestEmail
     public function __construct(private readonly Settings $settings) {}
 
     /**
-     * @return string|null the address the e-mail was sent to, or null when none is saved
+     * @return list<string> the addresses the e-mail was sent to, empty when none is saved
      */
-    public function handle(): ?string
+    public function handle(): array
     {
-        $recipient = $this->settings->notificationEmail();
+        $recipients = $this->settings->notificationEmails();
 
-        if ($recipient === null) {
-            return null;
+        if ($recipients !== []) {
+            Mail::to($recipients)->send(new TestMail);
         }
 
-        Mail::to($recipient)->send(new TestMail);
-
-        return $recipient;
+        return $recipients;
     }
 
     /**

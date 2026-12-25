@@ -14,9 +14,6 @@ function saveQuoteSettings(array $data): void
 {
     app(UpdateSettings::class)->handle([
         'renewal_lead_days' => 30,
-        'digest_frequency' => 'monthly',
-        'digest_day_of_month' => 15,
-        'digest_time' => '09:00',
         'notification_email' => null,
         ...$data,
     ]);

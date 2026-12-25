@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\Digest\BuildDigest;
 use App\Actions\Servers\ListUsageAlerts;
 use App\Actions\Servers\RefreshServerTotals;
 use App\Actions\Servers\RefreshStaleServerTotals;
@@ -196,14 +195,4 @@ it('announces a server alert again after it dropped under the threshold', functi
     $usage->update(['resources' => $resources]);
 
     expect(app(SendQuotaWarnings::class)->handle())->toBe(1);
-});
-
-it('puts the server alert into the digest', function () {
-    $server = Server::factory()->whm()->create(['name' => 'Ana sunucu']);
-    totalsAtDisk($server, 94);
-
-    $digest = app(BuildDigest::class)->handle(now()->subMonth(), now());
-
-    expect($digest['quota_alerts'])->toHaveCount(1)
-        ->and($digest['quota_alerts'][0]->serverName)->toBe('Ana sunucu');
 });

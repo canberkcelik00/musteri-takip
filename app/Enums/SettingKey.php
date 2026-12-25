@@ -5,10 +5,7 @@ namespace App\Enums;
 enum SettingKey: string
 {
     case RenewalLeadDays = 'renewal_lead_days';
-    case DigestTime = 'digest_time';
     case NotificationEmail = 'notification_email';
-    case DigestFrequency = 'digest_frequency';
-    case DigestDayOfMonth = 'digest_day_of_month';
     case CustomerRemindersEnabled = 'customer_reminders_enabled';
     case UsageWarningPercent = 'usage_warning_percent';
     case UsageRefreshMinutes = 'usage_refresh_minutes';
@@ -19,11 +16,6 @@ enum SettingKey: string
      * Company details printed on the quote PDF, stored as a JSON object (Settings::companyDetails()).
      */
     case CompanyDetails = 'company_details';
-
-    /**
-     * Internal state, not shown on the settings page: when the digest was last handled.
-     */
-    case DigestLastRunAt = 'digest_last_run_at';
 
     /**
      * Internal state, not shown on the settings page: when app:process-customer-services last finished.
@@ -43,17 +35,13 @@ enum SettingKey: string
     {
         return match ($this) {
             self::RenewalLeadDays => '30',
-            self::DigestTime => '09:00',
             self::NotificationEmail => null,
-            self::DigestFrequency => 'monthly',
-            self::DigestDayOfMonth => '15',
             self::CustomerRemindersEnabled => '0',
             self::UsageWarningPercent => '90',
             self::UsageRefreshMinutes => '60',
             self::QuoteValidityDays => '15',
             self::QuoteBccEmail => null,
             self::CompanyDetails => null,
-            self::DigestLastRunAt => null,
             self::SchedulerLastRunAt => null,
             self::SchedulerFailedServiceIds => null,
         };

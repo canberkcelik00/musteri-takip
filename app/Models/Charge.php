@@ -225,8 +225,8 @@ class Charge extends Model
 
     /**
      * Leave out the charges of archived customers: archived records disappear from the
-     * "Bugün" page, its filtered lists and the digest (docs/PRD.md, T-96). The one archive
-     * rule: every "Bugün" number and digest section adds it to its own scope, and the charge
+     * "Bugün" page, its filtered lists and the alerts (docs/PRD.md, T-96). The one archive
+     * rule: every "Bugün" number and alert adds it to its own scope, and the charge
      * list's "Arşivli müşterileri gizle" filter, which the "Bugün" links turn on, applies it.
      *
      * @param  Builder<static>  $query
@@ -255,7 +255,7 @@ class Charge extends Model
 
     /**
      * Limit the query to charges created on the given day, counted in the application
-     * time zone (Europe/Istanbul). The daily digest lists these as the day's new charges.
+     * time zone (Europe/Istanbul).
      *
      * @param  Builder<static>  $query
      */
@@ -268,29 +268,10 @@ class Charge extends Model
     }
 
     /**
-     * Limit the query to charges created in [$since, $until): from $since on, before $until.
-     * Consecutive windows that share their boundary neither miss nor repeat a charge, even one
-     * stored in the same second as the boundary (`created_at` has second precision). The
-     * moments are compared in the time zone `created_at` is stored in (the application time
-     * zone). The digest lists these as the charges created since the previous digest.
-     *
-     * @param  Builder<static>  $query
-     */
-    #[Scope]
-    protected function createdBetween(Builder $query, CarbonInterface $since, CarbonInterface $until): void
-    {
-        $timezone = config('app.timezone');
-
-        $query
-            ->where($this->qualifyColumn('created_at'), '>=', Carbon::instance($since)->setTimezone($timezone))
-            ->where($this->qualifyColumn('created_at'), '<', Carbon::instance($until)->setTimezone($timezone));
-    }
-
-    /**
      * Renewal charges (G-3.4) the customer has not been reminded of yet and that are still
      * worth a reminder (G-5B.1): open, due today or later, of an active, non-free service of
      * an unarchived customer. Whether the primary contact has a usable address is not decided
-     * here; the reminder sender and the digest warning share that check.
+     * here; the reminder sender and the due alert share that check.
      *
      * @param  Builder<static>  $query
      */

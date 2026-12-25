@@ -15,7 +15,7 @@ use Throwable;
  *
  * Each charge is handled on its own. A failed send is logged and records nothing, so the next run
  * tries again; the other charges are still sent. A charge whose customer's primary contact has no
- * usable e-mail address is skipped without a record (the digest warns about it) and is sent on the
+ * usable e-mail address is skipped without a record (the due alert says so) and is sent on the
  * run after the address is fixed.
  */
 class SendRenewalReminders
@@ -27,7 +27,7 @@ class SendRenewalReminders
 
     /**
      * The address a charge's reminder goes to: the customer's primary contact's e-mail when it is
-     * a valid address, otherwise null. Shared with the digest warning so that both agree.
+     * a valid address, otherwise null. Shared with the due alert so that both agree.
      */
     public static function recipientFor(Charge $charge): ?string
     {

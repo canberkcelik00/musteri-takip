@@ -1,6 +1,6 @@
 <table class="dg-table" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
-<th class="dg-th" width="28%" style="width: 28%;">{{ __('digest.column.customer') }}</th>
+<th class="dg-th" width="28%" style="width: 28%;">{{ __('mail.column.customer') }}</th>
 <th class="dg-th" width="30%" style="width: 30%;">{{ __('usage.column.item') }}</th>
 <th class="dg-th dg-num" width="24%" style="width: 24%;">{{ __('usage.column.usage') }}</th>
 <th class="dg-th" width="18%" style="width: 18%;">{{ __('usage.column.status') }}</th>

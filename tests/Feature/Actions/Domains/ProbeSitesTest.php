@@ -1,7 +1,6 @@
 <?php
 
 use App\Actions\Calendar\ListCalendarEntries;
-use App\Actions\Digest\BuildDigest;
 use App\Actions\Domains\ProbeSites;
 use App\Actions\Today\ListTodayTasks;
 use App\Enums\CalendarCategory;
@@ -377,31 +376,5 @@ describe('calendar', function () {
 
         expect(calendarDay(User::factory()->admin()->create(), categories: [CalendarCategory::Event]))->toHaveCount(0)
             ->and(calendarDay($developer->refresh()))->toHaveCount(0);
-    });
-});
-
-describe('digest', function () {
-    function digestNow(): array
-    {
-        $now = Carbon::now('Europe/Istanbul');
-
-        return app(BuildDigest::class)->handle($now->copy()->subDay(), $now);
-    }
-
-    it('lists the sites that are down right now, even from before the last digest', function () {
-        $incident = downIncident('kapali.example', incident: ['started_at' => '2026-06-01 08:00:00']);
-        downIncident('acildi.example', incident: ['ended_at' => '2026-06-15 09:00:00']);
-        downIncident('iptal.example', ['status' => CustomerServiceStatus::Cancelled]);
-
-        $digest = digestNow();
-
-        expect($digest['down_sites']->pluck('id')->all())->toBe([$incident->id])
-            ->and(BuildDigest::isEmpty($digest))->toBeFalse();
-    });
-
-    it('is empty when every site answers', function () {
-        downIncident('acildi.example', incident: ['ended_at' => '2026-06-15 09:00:00']);
-
-        expect(digestNow()['down_sites'])->toBeEmpty()->and(BuildDigest::isEmpty(digestNow()))->toBeTrue();
     });
 });

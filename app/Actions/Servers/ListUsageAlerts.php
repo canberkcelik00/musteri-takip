@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 /**
  * Every stored hosting resource that is at or above the warning threshold right now, for linked
  * accounts of active services only, plus the reseller totals of active WHM servers whose limit
- * was read (T-118). Stateless: the digest and "Bugün" list what is over the
+ * was read (T-118). Stateless: "Bugün" list what is over the
  * threshold, the warning e-mail picks from it what is not yet announced. Fullest first.
  *
  * Resources without a limit never alert, and neither do the `lve*` resources: CloudLinux reports

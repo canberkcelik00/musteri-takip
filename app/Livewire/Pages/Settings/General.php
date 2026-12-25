@@ -4,7 +4,6 @@ namespace App\Livewire\Pages\Settings;
 
 use App\Actions\Settings\SendTestEmail;
 use App\Actions\Settings\UpdateSettings;
-use App\Enums\DigestFrequency;
 use App\Enums\Permission;
 use App\Enums\RefreshIntervalUnit;
 use App\Livewire\Concerns\AuthorizesPermission;
@@ -29,12 +28,6 @@ class General extends Component
     use WithFileUploads;
 
     public string $renewal_lead_days = '';
-
-    public string $digest_frequency = '';
-
-    public string $digest_day_of_month = '';
-
-    public string $digest_time = '';
 
     public string $notification_email = '';
 
@@ -79,10 +72,7 @@ class General extends Component
         $company = $settings->companyDetails();
 
         $this->renewal_lead_days = (string) $settings->renewalLeadDays();
-        $this->digest_frequency = $settings->digestFrequency()->value;
-        $this->digest_day_of_month = (string) $settings->digestDayOfMonth();
-        $this->digest_time = $settings->digestTime();
-        $this->notification_email = (string) $settings->notificationEmail();
+        $this->notification_email = implode(', ', $settings->notificationEmails());
         $this->usage_warning_percent = (string) $settings->usageWarningPercent();
         $this->usage_refresh_value = (string) $refreshValue;
         $this->usage_refresh_unit = $refreshUnit->value;
@@ -113,9 +103,6 @@ class General extends Component
 
         $updateSettings->handle([
             'renewal_lead_days' => $this->renewal_lead_days,
-            'digest_frequency' => $this->digest_frequency,
-            'digest_day_of_month' => $this->digest_day_of_month,
-            'digest_time' => $this->digest_time,
             'notification_email' => $this->notification_email,
             'usage_warning_percent' => $this->usage_warning_percent,
             'usage_refresh_value' => $this->usage_refresh_value,
@@ -144,7 +131,7 @@ class General extends Component
     public function sendTestEmail(SendTestEmail $sendTestEmail): void
     {
         try {
-            $recipient = $sendTestEmail->handle();
+            $recipients = $sendTestEmail->handle();
         } catch (Throwable $exception) {
             report($exception);
 
@@ -153,15 +140,15 @@ class General extends Component
             return;
         }
 
-        if ($recipient === null) {
+        if ($recipients === []) {
             $this->dispatch('notify', message: __('settings.test_email_no_address'), tone: 'danger');
 
             return;
         }
 
-        $message = __('settings.test_email_sent', ['email' => $recipient]);
+        $message = __('settings.test_email_sent', ['email' => implode(', ', $recipients)]);
 
-        if (trim($this->notification_email) !== $recipient) {
+        if (Settings::splitEmails($this->notification_email) !== $recipients) {
             $message .= ' '.__('settings.test_email_unsaved');
         }
 
@@ -176,8 +163,6 @@ class General extends Component
     public function render(): View
     {
         return view('livewire.pages.settings.general', [
-            'frequencies' => collect(DigestFrequency::cases())->mapWithKeys(fn (DigestFrequency $case): array => [$case->value => $case->getLabel()])->all(),
-            'timeOptions' => UpdateSettings::digestTimeOptions(),
             'units' => collect(RefreshIntervalUnit::cases())->mapWithKeys(fn (RefreshIntervalUnit $case): array => [$case->value => $case->getLabel()])->all(),
         ]);
     }

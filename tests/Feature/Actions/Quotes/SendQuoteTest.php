@@ -121,6 +121,17 @@ describe('copy and reply', function () {
         Mail::assertSent(QuoteMail::class, fn (QuoteMail $mail): bool => $mail->hasBcc('sahip@example.com'));
     });
 
+    it('copies every notification address and replies only to the first', function () {
+        app(Settings::class)->set(SettingKey::NotificationEmail, 'sahip@example.com, ortak@example.com');
+
+        app(SendQuote::class)->handle(draftQuoteToSend());
+
+        Mail::assertSent(QuoteMail::class, fn (QuoteMail $mail): bool => $mail->hasBcc('sahip@example.com')
+            && $mail->hasBcc('ortak@example.com')
+            && $mail->hasReplyTo('sahip@example.com')
+            && ! $mail->hasReplyTo('ortak@example.com'));
+    });
+
     it('sends no copy when neither address is set', function () {
         app(SendQuote::class)->handle(draftQuoteToSend());
 

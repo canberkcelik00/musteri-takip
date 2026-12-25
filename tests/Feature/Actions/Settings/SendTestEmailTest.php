@@ -11,7 +11,7 @@ it('sends one e-mail synchronously to the saved notification address', function 
     Mail::fake();
     app(Settings::class)->set(SettingKey::NotificationEmail, 'sahip@example.com');
 
-    expect(app(SendTestEmail::class)->handle())->toBe('sahip@example.com');
+    expect(app(SendTestEmail::class)->handle())->toBe(['sahip@example.com']);
 
     Mail::assertSent(TestMail::class, 1);
     Mail::assertSent(TestMail::class, fn (TestMail $mail): bool => $mail->hasTo('sahip@example.com'));
@@ -25,7 +25,7 @@ it('is not a queued mailable, so it is always sent synchronously', function () {
 it('sends nothing when no notification address is saved', function () {
     Mail::fake();
 
-    expect(app(SendTestEmail::class)->handle())->toBeNull();
+    expect(app(SendTestEmail::class)->handle())->toBe([]);
 
     Mail::assertNothingSent();
     Mail::assertNothingQueued();

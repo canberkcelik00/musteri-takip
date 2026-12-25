@@ -671,6 +671,12 @@ Karar (kullanıcı, U-42, T-188, U-43): uygulama `/mcp` adresinde bir MCP sunucu
 
 **Faz 18 bittiğinde:** Kullanıcı Claude Code'a "bu ay vadesi gelen borçlar ne?" diye sorduğunda yanıt canlı veriden, rolünün izinleriyle gelir; isterse oradan iş açar ya da ödeme kaydeder.
 
+## Faz 19 – Olay e-postaları
+
+- [x] **G-19.1 Özet yerine kritik olay e-postaları ve birden fazla bildirim adresi** — Bağımlılık: G-16.6, G-9.5
+  - Yapılacak: PRD "Gecikmiş borçlar ve uyarı e-postaları" (U-45): `SendSiteAlerts`, `SendDueAlerts`, `SendProblemAlerts`; `sent_alerts`; özetin kaldırılması; bildirim adresi listesi.
+  - Kabul: Her olay bir kez gider, aynı çalışmadakiler tek e-postada; gönderim hata verirse yeniden denenir; arşivli müşteri ve iptal edilmiş hizmet gitmez; bütün adresler alır, yanıt ilk adrese gelir; geçersiz adres reddedilir (testli).
+
 ## Faz 7 ve sonrası
 
 Fiyat/tarih geçmişi, %50 ön ödeme kuralı ve sonraki fazların görevleri, sistem bir süre kullanıldıktan sonra yazılacak. Böylece gerçek kullanımdan çıkan ihtiyaçlar planlamaya dahil edilir.

@@ -37,7 +37,7 @@ Anahtar değişirse ya da kaybolursa şifreli lisans anahtarları okunamaz. Canl
 
 ## 4. Ayarların doldurulması
 
-- [ ] **Ayarlar → Genel**: yenileme gün sayısı, özet sıklığı (Günlük / Aylık), ayın günü (aylıkta), özet saati ve **Bildirim adresi** (özetin gideceği adres) doldurulur → **Kaydet** → "Ayarlar kaydedildi."
+- [ ] **Ayarlar → Genel**: yenileme gün sayısı ve **Bildirim adresleri** (uyarıların gideceği adresler; birden fazlaysa virgülle ayırın) doldurulur → **Kaydet** → "Ayarlar kaydedildi."
 - [ ] **Ayarlar → Ödeme yöntemleri**: kullanacağınız yöntemler tanımlı (varsayılanlar: Havale/EFT, Kredi Kartı; eksik olanı ekleyin).
 - [ ] **Katalog → Hizmetler** ve **Paketler**: verdiğiniz hizmet türleri ve paketler tanımlı. Müşteri verisini girerken (K-5.3) bunlardan seçilir.
 
@@ -60,4 +60,4 @@ Anahtar değişirse ya da kaybolursa şifreli lisans anahtarları okunamaz. Canl
 
 ## 8. Bitti
 
-Tüm kutular işaretliyse sistem canlıya hazır. Sıradaki iş: mevcut müşterileri ve hizmetleri "Bu dönemin borcu: Oluşturma" ile girmek (ROADMAP K-5.3). Veri girişinden sonra ilk özet, ayarlanan sıklığın sıradaki planlı anında gelir.
+Tüm kutular işaretliyse sistem canlıya hazır. Sıradaki iş: mevcut müşterileri ve hizmetleri "Bu dönemin borcu: Oluşturma" ile girmek (ROADMAP K-5.3). Veri girişinden sonra uyarı e-postaları olay oldukça gelir.

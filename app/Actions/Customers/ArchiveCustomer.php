@@ -10,7 +10,7 @@ class ArchiveCustomer
 {
     /**
      * Archive a customer whose services are all cancelled; an active service would
-     * otherwise keep renewing while the customer is hidden from lists and the digest.
+     * otherwise keep renewing while the customer is hidden from lists and the alerts.
      *
      * @throws CustomerHasActiveServices
      */

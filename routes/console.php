@@ -26,8 +26,8 @@ Schedule::command('app:send-renewal-reminders')
     ->withoutOverlapping(60)
     ->when(fn (): bool => ! app(DeployRelease::class)->hasPendingRelease());
 
-// After the customer services, so the renewal charges created in the same run are in the digest.
-Schedule::command('app:send-digest')
+// After the customer services, so a renewal charge already due soon is announced in that run.
+Schedule::command('app:send-due-alerts')
     ->everyMinute()
     ->withoutOverlapping(60)
     ->when(fn (): bool => ! app(DeployRelease::class)->hasPendingRelease());
@@ -64,6 +64,18 @@ Schedule::command('app:check-hosting-points')
 
 // Asks the sites of active hostings whether they answer; a domain is asked every 15 minutes, within a time budget (G-16.6).
 Schedule::command('app:probe-sites')
+    ->everyMinute()
+    ->withoutOverlapping(60)
+    ->when(fn (): bool => ! app(DeployRelease::class)->hasPendingRelease());
+
+// After the site probe, so an outage found in this run is e-mailed in this run.
+Schedule::command('app:send-site-alerts')
+    ->everyMinute()
+    ->withoutOverlapping(60)
+    ->when(fn (): bool => ! app(DeployRelease::class)->hasPendingRelease());
+
+// E-mails the problems that stay until someone fixes them; each is announced once.
+Schedule::command('app:send-problem-alerts')
     ->everyMinute()
     ->withoutOverlapping(60)
     ->when(fn (): bool => ! app(DeployRelease::class)->hasPendingRelease());

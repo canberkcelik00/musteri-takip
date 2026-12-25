@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Enums\DigestFrequency;
 use App\Enums\SettingKey;
 use App\Models\Setting;
 use Carbon\CarbonInterface;
@@ -80,61 +79,47 @@ class Settings
     }
 
     /**
-     * Time of the daily digest e-mail in HH:MM format.
+     * The addresses alerts are sent to (U-45), stored comma separated; empty when none is set.
+     * An unreadable address is logged and left out.
+     *
+     * @return list<string>
      */
-    public function digestTime(): string
-    {
-        $key = SettingKey::DigestTime;
-        $time = (string) $this->get($key);
-
-        if (preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time) !== 1) {
-            return (string) $this->fallback($key);
-        }
-
-        return $time;
-    }
-
-    /**
-     * Address the daily digest is sent to, or null when not set.
-     */
-    public function notificationEmail(): ?string
+    public function notificationEmails(): array
     {
         $key = SettingKey::NotificationEmail;
-        $email = $this->get($key);
+        $emails = self::splitEmails((string) $this->get($key));
+        $valid = array_values(array_filter($emails, fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false));
 
-        if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            return $this->fallback($key);
+        if (count($valid) !== count($emails)) {
+            $this->fallback($key);
         }
 
-        return $email;
+        return $valid;
     }
 
     /**
-     * How often the digest e-mail is sent.
+     * The address replies go to: the first notification address. Customers see it, so the other
+     * addresses are not put in front of them.
      */
-    public function digestFrequency(): DigestFrequency
+    public function notificationReplyTo(): ?string
     {
-        $key = SettingKey::DigestFrequency;
-        $frequency = DigestFrequency::tryFrom((string) $this->get($key));
-
-        return $frequency ?? DigestFrequency::from((string) $this->fallback($key));
+        return $this->notificationEmails()[0] ?? null;
     }
 
     /**
-     * Day of the month (1–28) the monthly digest is sent on; 29–31 do not exist in every month.
+     * Split a typed address list on commas, semicolons and white space; repeats are dropped.
+     *
+     * @return list<string>
      */
-    public function digestDayOfMonth(): int
+    public static function splitEmails(string $list): array
     {
-        $key = SettingKey::DigestDayOfMonth;
-        $day = filter_var($this->get($key), FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => 28],
-        ]);
+        $emails = [];
 
-        if ($day === false) {
-            return (int) $this->fallback($key);
+        foreach (preg_split('/[,;\s]+/', $list, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $email) {
+            $emails[mb_strtolower($email)] ??= $email;
         }
 
-        return $day;
+        return array_values($emails);
     }
 
     /**
@@ -255,23 +240,6 @@ class Settings
         $this->fallback($key);
 
         return false;
-    }
-
-    /**
-     * When the digest was last handled (sent, found empty, or first started), in the
-     * application time zone; null before the first run.
-     */
-    public function digestLastRunAt(): ?Carbon
-    {
-        return $this->moment(SettingKey::DigestLastRunAt);
-    }
-
-    /**
-     * Record the moment the digest was handled.
-     */
-    public function markDigestRun(CarbonInterface $moment): void
-    {
-        $this->setMoment(SettingKey::DigestLastRunAt, $moment);
     }
 
     /**

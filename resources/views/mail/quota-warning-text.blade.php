@@ -5,4 +5,4 @@
 
 @include('mail.usage-alerts-text', ['alerts' => $alerts, 'customerUrl' => $customerUrl])
 
-{{ __('digest.open_panel') }}: {{ $panelUrl }}
+{{ __('mail.open_panel') }}: {{ $panelUrl }}

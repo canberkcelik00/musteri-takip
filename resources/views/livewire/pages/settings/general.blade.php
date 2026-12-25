@@ -6,18 +6,8 @@
             <x-ui.input type="number" :label="__('settings.renewal_lead_days')" :hint="__('settings.renewal_lead_days_help')" wire:model="renewal_lead_days" min="1" max="365" required />
             <x-ui.input type="number" :label="__('settings.usage_warning_percent')" :hint="__('settings.usage_warning_percent_help')" suffix="%" wire:model="usage_warning_percent" min="1" max="100" required />
 
-            <x-ui.select :label="__('settings.digest_frequency')" wire:model.live="digest_frequency" :options="$frequencies" />
-            <x-ui.select :label="__('settings.digest_time')" wire:model="digest_time" :options="$timeOptions" :searchable="true" />
-
-            @if ($digest_frequency === \App\Enums\DigestFrequency::Monthly->value)
-                <div class="is-full">
-                    <x-ui.input type="number" :label="__('settings.digest_day_of_month')" :hint="__('settings.digest_day_of_month_help')" wire:model="digest_day_of_month" min="1" max="28" required />
-                </div>
-            @endif
-            <span class="ui-hint is-full">{{ __('settings.digest_time_help') }}</span>
-
             <div class="is-full">
-                <x-ui.input type="email" :label="__('settings.notification_email')" :hint="__('settings.notification_email_help')" wire:model="notification_email" maxlength="255" />
+                <x-ui.input type="text" inputmode="email" :label="__('settings.notification_email')" :hint="__('settings.notification_email_help')" wire:model="notification_email" maxlength="255" />
             </div>
 
             <x-ui.input type="number" :label="__('settings.usage_refresh_interval')" wire:model="usage_refresh_value" min="1" max="43200" required />

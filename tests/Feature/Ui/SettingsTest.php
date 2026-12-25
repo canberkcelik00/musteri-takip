@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\DigestFrequency;
 use App\Enums\RefreshIntervalUnit;
 use App\Enums\SettingKey;
 use App\Livewire\Pages\Settings\General;
@@ -23,7 +22,6 @@ it('opens with the stored settings', function () {
 
     Livewire::test(General::class)
         ->assertSet('renewal_lead_days', (string) $settings->renewalLeadDays())
-        ->assertSet('digest_frequency', $settings->digestFrequency()->value)
         ->assertSet('usage_refresh_value', (string) $refreshValue)
         ->assertSet('usage_refresh_unit', $refreshUnit->value);
 });
@@ -31,10 +29,7 @@ it('opens with the stored settings', function () {
 it('saves the settings and shows a toast', function () {
     Livewire::test(General::class)
         ->set('renewal_lead_days', '45')
-        ->set('digest_frequency', DigestFrequency::Monthly->value)
-        ->set('digest_day_of_month', '5')
-        ->set('digest_time', '09:30')
-        ->set('notification_email', 'sahip@example.com')
+        ->set('notification_email', 'sahip@example.com, ortak@example.com')
         ->set('usage_warning_percent', '85')
         ->set('usage_refresh_value', '2')
         ->set('usage_refresh_unit', 'hour')
@@ -51,10 +46,7 @@ it('saves the settings and shows a toast', function () {
     $settings = app(Settings::class);
 
     expect($settings->renewalLeadDays())->toBe(45)
-        ->and($settings->digestFrequency())->toBe(DigestFrequency::Monthly)
-        ->and($settings->digestDayOfMonth())->toBe(5)
-        ->and($settings->digestTime())->toBe('09:30')
-        ->and($settings->notificationEmail())->toBe('sahip@example.com')
+        ->and($settings->notificationEmails())->toBe(['sahip@example.com', 'ortak@example.com'])
         ->and($settings->usageWarningPercent())->toBe(85)
         ->and($settings->usageRefreshMinutes())->toBe(120)
         ->and($settings->customerRemindersEnabled())->toBeTrue()
@@ -129,6 +121,18 @@ it('sends the test e-mail to the saved address', function () {
         ->assertDispatched('notify', fn (string $event, array $params): bool => str_contains($params['message'], 'sahip@example.com'));
 
     Mail::assertSent(TestMail::class, fn (TestMail $mail): bool => $mail->hasTo('sahip@example.com'));
+});
+
+it('sends the test e-mail to every saved address', function () {
+    Mail::fake();
+    app(Settings::class)->set(SettingKey::NotificationEmail, 'sahip@example.com, ortak@example.com');
+
+    Livewire::test(General::class)
+        ->assertSet('notification_email', 'sahip@example.com, ortak@example.com')
+        ->call('sendTestEmail')
+        ->assertDispatched('notify', message: __('settings.test_email_sent', ['email' => 'sahip@example.com, ortak@example.com']));
+
+    Mail::assertSent(TestMail::class, fn (TestMail $mail): bool => $mail->hasTo('sahip@example.com') && $mail->hasTo('ortak@example.com'));
 });
 
 it('warns when no notification address is saved', function () {

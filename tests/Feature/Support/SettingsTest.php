@@ -1,11 +1,9 @@
 <?php
 
-use App\Enums\DigestFrequency;
 use App\Enums\SettingKey;
 use App\Models\Setting;
 use App\Support\Settings;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 
 beforeEach(function () {
@@ -16,11 +14,11 @@ it('returns the defaults while nothing is stored', function () {
     Log::spy();
 
     expect($this->settings->get(SettingKey::RenewalLeadDays))->toBe('30')
-        ->and($this->settings->get(SettingKey::DigestTime))->toBe('09:00')
+        ->and($this->settings->get(SettingKey::QuoteValidityDays))->toBe('15')
         ->and($this->settings->get(SettingKey::NotificationEmail))->toBeNull()
         ->and($this->settings->renewalLeadDays())->toBe(30)
-        ->and($this->settings->digestTime())->toBe('09:00')
-        ->and($this->settings->notificationEmail())->toBeNull();
+        ->and($this->settings->notificationEmails())->toBe([])
+        ->and($this->settings->notificationReplyTo())->toBeNull();
 
     Log::shouldNotHaveReceived('warning');
 });
@@ -29,13 +27,11 @@ it('returns the stored values', function () {
     Log::spy();
 
     $this->settings->set(SettingKey::RenewalLeadDays, '45');
-    $this->settings->set(SettingKey::DigestTime, '18:30');
     $this->settings->set(SettingKey::NotificationEmail, 'sahip@example.com');
 
     expect($this->settings->get(SettingKey::RenewalLeadDays))->toBe('45')
         ->and($this->settings->renewalLeadDays())->toBe(45)
-        ->and($this->settings->digestTime())->toBe('18:30')
-        ->and($this->settings->notificationEmail())->toBe('sahip@example.com');
+        ->and($this->settings->notificationEmails())->toBe(['sahip@example.com']);
 
     Log::shouldNotHaveReceived('warning');
 });
@@ -49,17 +45,17 @@ it('updates the stored value instead of adding a second row', function () {
 });
 
 it('falls back to the default when the value is set to null', function () {
-    $this->settings->set(SettingKey::DigestTime, '18:30');
-    $this->settings->set(SettingKey::DigestTime, null);
+    $this->settings->set(SettingKey::QuoteValidityDays, '30');
+    $this->settings->set(SettingKey::QuoteValidityDays, null);
 
     expect(Setting::count())->toBe(0)
-        ->and($this->settings->digestTime())->toBe('09:00');
+        ->and($this->settings->quoteValidityDays())->toBe(15);
 });
 
 it('does not store the same key twice', function () {
-    Setting::create(['key' => SettingKey::DigestTime->value, 'value' => '10:00']);
+    Setting::create(['key' => SettingKey::QuoteValidityDays->value, 'value' => '10']);
 
-    expect(fn () => Setting::create(['key' => SettingKey::DigestTime->value, 'value' => '11:00']))
+    expect(fn () => Setting::create(['key' => SettingKey::QuoteValidityDays->value, 'value' => '11']))
         ->toThrow(UniqueConstraintViolationException::class);
 });
 
@@ -86,73 +82,15 @@ it('falls back to 30 renewal lead days for an invalid value and logs it', functi
     );
 })->with(['0', '366', 'abc', '12.5']);
 
-it('falls back to 09:00 digest time for an invalid value and logs it', function (string $time) {
-    Log::spy();
-
-    $this->settings->set(SettingKey::DigestTime, $time);
-
-    expect($this->settings->digestTime())->toBe('09:00');
-    Log::shouldHaveReceived('warning')->once()->withArgs(
-        fn (string $message, array $context) => $context === ['key' => 'digest_time', 'value' => $time],
-    );
-})->with(['24:00', '9:00', '09:60', 'abc']);
-
 it('falls back to no notification email for an invalid address and logs it', function () {
     Log::spy();
 
     $this->settings->set(SettingKey::NotificationEmail, 'gecersiz');
 
-    expect($this->settings->notificationEmail())->toBeNull();
+    expect($this->settings->notificationEmails())->toBe([]);
     Log::shouldHaveReceived('warning')->once()->withArgs(
         fn (string $message, array $context) => $context === ['key' => 'notification_email', 'value' => 'gecersiz'],
     );
-});
-
-it('returns the digest defaults while nothing is stored', function () {
-    expect($this->settings->digestFrequency())->toBe(DigestFrequency::Monthly)
-        ->and($this->settings->digestDayOfMonth())->toBe(15)
-        ->and($this->settings->digestLastRunAt())->toBeNull();
-});
-
-it('falls back to the default digest frequency and day for invalid values and logs it', function (SettingKey $key, string $value) {
-    Log::spy();
-
-    $this->settings->set($key, $value);
-
-    expect($this->settings->digestFrequency())->toBe(DigestFrequency::Monthly)
-        ->and($this->settings->digestDayOfMonth())->toBe(15);
-    Log::shouldHaveReceived('warning')->once();
-})->with([
-    'unknown frequency' => [SettingKey::DigestFrequency, 'weekly'],
-    'day zero' => [SettingKey::DigestDayOfMonth, '0'],
-    'day 29' => [SettingKey::DigestDayOfMonth, '29'],
-]);
-
-it('returns the recorded digest run at once in the same process', function () {
-    $this->settings->markDigestRun(Carbon::parse('2026-10-15 09:00:00', 'Europe/Istanbul'));
-
-    expect($this->settings->digestLastRunAt()?->toDateTimeString())->toBe('2026-10-15 09:00:00');
-
-    $this->settings->markDigestRun(Carbon::parse('2026-11-15 09:15:00', 'Europe/Istanbul'));
-
-    expect($this->settings->digestLastRunAt()?->toDateTimeString())->toBe('2026-11-15 09:15:00')
-        ->and($this->settings->digestLastRunAt()?->timezoneName)->toBe('Europe/Istanbul');
-});
-
-it('records the digest run in the application time zone', function () {
-    $this->settings->markDigestRun(Carbon::parse('2026-10-15 06:00:00', 'UTC'));
-
-    expect($this->settings->get(SettingKey::DigestLastRunAt))->toBe('2026-10-15T09:00:00+03:00')
-        ->and($this->settings->digestLastRunAt()?->toDateTimeString())->toBe('2026-10-15 09:00:00');
-});
-
-it('treats an unreadable digest run as no run and logs it', function () {
-    Log::spy();
-
-    $this->settings->set(SettingKey::DigestLastRunAt, 'not a date');
-
-    expect($this->settings->digestLastRunAt())->toBeNull();
-    Log::shouldHaveReceived('warning')->once();
 });
 
 it('has the customer reminders off by default', function () {

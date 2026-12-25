@@ -38,7 +38,7 @@ class SendQuote
      * quote (also an expired one) is sent again with the same content. Validity starts again
      * from today when the quote is re-sent, or when a first send finds it already past, so a
      * quote never goes out expired. The copy goes to the quote BCC address, else the notification
-     * address, and replies to the notification address. The send is synchronous (no queue worker
+     * addresses, and replies to the first notification address. The send is synchronous (no queue worker
      * on the hosting); when it fails the exception propagates and nothing is recorded.
      *
      * @throws InvalidQuote
@@ -74,8 +74,11 @@ class SendQuote
             ? $today->copy()->addDays($this->settings->quoteValidityDays())
             : $quote->valid_until;
 
-        $notificationEmail = $this->settings->notificationEmail();
-        $bcc = $this->settings->quoteBccEmail() ?? $notificationEmail;
+        $quoteBcc = $this->settings->quoteBccEmail();
+        $bcc = array_values(array_filter(
+            $quoteBcc !== null ? [$quoteBcc] : $this->settings->notificationEmails(),
+            fn (string $address): bool => strcasecmp($address, $recipient) !== 0,
+        ));
 
         // The PDF and the mail show the validity they go out with; it is saved only after the
         // send, so a failed send leaves the model as it was.
@@ -87,8 +90,8 @@ class SendQuote
                 $quote,
                 $this->renderPdf->handle($quote),
                 $this->renderPdf->filename($quote),
-                $notificationEmail,
-                strcasecmp((string) $bcc, $recipient) === 0 ? null : $bcc,
+                $this->settings->notificationReplyTo(),
+                $bcc,
             ));
         } catch (Throwable $exception) {
             $quote->forceFill(['valid_until' => $originalValidUntil])->syncOriginalAttribute('valid_until');

@@ -174,14 +174,14 @@ Her dönem için bir borç doğar; tutar müşteri hizmetindeki fiyattır. Ödem
 **İptal**
 
 - Müşteri hizmetinde "İptal et" butonu vardır; iptal tarihi ve isteğe bağlı not girilir.
-- İptal edilen kayıt pasif olur: tarihleri ilerlemez, yeni borç üretmez, özette görünmez. Geçmişi silinmez; gerekirse tekrar aktif edilir.
+- İptal edilen kayıt pasif olur: tarihleri ilerlemez, yeni borç üretmez, uyarı e-postalarında görünmez. Geçmişi silinmez; gerekirse tekrar aktif edilir.
 - **Henüz başlamamış dönemin ödenmemiş borcu:** İptal penceresinde "yaklaşan dönemin borcunu da iptal et" kutusu işaretli gelir; onaylanırsa iptal edilir.
 - **Geçmiş dönemden kalan borç:** Hiçbir zaman otomatik iptal edilmez, takipte kalır. Pencerede bilgi olarak gösterilir (örn. "1.500 TL gecikmiş borç takipte kalacak").
 
 **Ücretsiz hizmetler**
 
 - Ücretsiz işaretli kayıtta borç doğmaz; hizmet ve bitiş uyarıları takip edilmeye devam eder.
-- 30 gün kala özette "yeni döneme ücretsiz devam edecek mi?" sorusu yer alır.
+- Bitişe 7 gün kala uyarı e-postasında "yeni döneme ücretsiz devam edecek mi?" sorusu yer alır; Bugün'de 30 gün kala sorulur.
 - Kullanıcı bir şey yapmazsa hizmet ücretsiz devam eder. Sistem kendiliğinden ücretliye geçmez.
 - İşaret dönem başlamadan kaldırılırsa yaklaşan dönemin borcu hemen oluşur.
 
@@ -202,7 +202,6 @@ Her dönem için bir borç doğar; tutar müşteri hizmetindeki fiyattır. Ödem
 - Açık borçları aşan tutar müşterinin alacak bakiyesine yazılır ve müşteri kartında görünür.
 - Bakiye müşteri bazındadır; herhangi bir hizmetin borcuna düşebilir.
 - Yeni borç doğduğunda bakiye otomatik olarak o borca düşer.
-- Bakiyeden kapatılan borçlar özette ayrıca belirtilir.
 - Kayıt ekranı sonucu gösterir: "1.900 TL borç kapatıldı, 600 TL alacak bakiyesine eklendi."
 
 ## Para birimleri
@@ -237,27 +236,34 @@ Sunucuya bağlı her hosting hesabının kullanımı sunucudan **yalnız okunur*
 - **cPanel türü:** Bir cPanel hesabının alan adları ayrı müşteridir. Disk, trafik ve sayaçlar hesap geneli olduğu için her alan adı hizmetinde "Hesap geneli" notuyla görünür; e-posta kutuları yalnız o alan adınınkiler olarak süzülür.
 - **Yenileme:** Bağlı ve aktif hizmeti olan hesaplar zamanlayıcıyla Genel ayarlardaki aralıkta bir yenilenir (varsayılan 1 saat; en az 15 dakika, en çok 30 gün) (henüz yenilenmediyse yenilenir; atlanan çalışma sonraki çalışmada tamamlanır). Kullanım penceresinde "Şimdi yenile" tek hesabı hemen yeniler. Sunucuya ulaşılamazsa son başarılı veri korunur ve hata gösterilir.
 - **Eşik:** Ayarlardaki "Kullanım uyarı eşiği" (varsayılan %90). Eşiğin altı renksiz; eşik ile %99 arası "Dolmak üzere" (amber); %100 ve üstü "Dolu" (kırmızı). Limitsiz kaynak uyarı vermez. Yüzde ve durum saklanmaz, hesaplanır.
-- **Uyarılar:** Disk, trafik, her e-posta kutusu ve sayaçlar (ör. 10/10 e-posta hesabı) eşiğe göre değerlendirilir. Eşiği yeni aşan her şey yenilemeden sonra **tek e-postada** bildirim adresine gider; aynı aşım için ikinci e-posta gitmez, kullanım eşiğin altına inip yeniden aşarsa yeniden uyarılır. E-posta gönderilemezse sonraki çalışmada yeniden denenir. Özet e-postasına "Kotası dolmak üzere olanlar" bölümü eklenir (şu an eşiğin üstünde olan her şey); "Bugün" yapılacaklarına kota satırları eklenir.
-- **Bayi toplamı (WHM):** Her WHM sunucusunun bayi hesabının toplam disk, trafik ve hesap sayısı, bayi limitleriyle birlikte aynı aralıkta okunur. Limitler okunabiliyorsa eşik aynı kurallarla uygulanır ve aşılınca hesap uyarılarıyla aynı e-posta, özet ve Bugün satırı ("Sunucu: X") çıkar. Limit okunamıyorsa yalnız toplam gösterilir; yüzde ve uyarı olmaz. cPanel bağlantısında bayi toplamı yoktur.
+- **Uyarılar:** Disk, trafik, her e-posta kutusu ve sayaçlar (ör. 10/10 e-posta hesabı) eşiğe göre değerlendirilir. Eşiği yeni aşan her şey yenilemeden sonra **tek e-postada** bildirim adresine gider; aynı aşım için ikinci e-posta gitmez, kullanım eşiğin altına inip yeniden aşarsa yeniden uyarılır. E-posta gönderilemezse sonraki çalışmada yeniden denenir. "Bugün" yapılacaklarına kota satırları eklenir.
+- **Bayi toplamı (WHM):** Her WHM sunucusunun bayi hesabının toplam disk, trafik ve hesap sayısı, bayi limitleriyle birlikte aynı aralıkta okunur. Limitler okunabiliyorsa eşik aynı kurallarla uygulanır ve aşılınca hesap uyarılarıyla aynı e-posta ve Bugün satırı ("Sunucu: X") çıkar. Limit okunamıyorsa yalnız toplam gösterilir; yüzde ve uyarı olmaz. cPanel bağlantısında bayi toplamı yoktur.
 - **Hesabın tüm alan adları (WHM):** Bir hosting hesabına bağlı ana, ek ve park alan adları kullanım yenilemesiyle okunur ve saklanır (alt alan adları yok). Müşteri kartında hizmet satırı kısa kalır ("logi.com.tr +3 alan adı"); tam liste hizmet düzenleme ve Kullanım pencerelerindedir. Ctrl+K ve müşteri araması bu alan adlarıyla da müşteriyi bulur. cPanel bağlantısında yoktur (her alan adı zaten ayrı hizmettir).
 - **Sunucu kullanım penceresi (WHM):** Sunucular ekranında "Kullanım" sütununa tıklanınca sunucunun bayi toplamları (limitler okunabiliyorsa yüzdeyle), hesaplara tahsis edilen disk ve trafik toplamı ve sunucudaki bütün hesaplar (müşteriye bağlı olmayanlar dahil) disk, trafik, paket, askı durumu ve müşteriyle listelenir. Hesap listesi bayi toplamıyla aynı aralıkta okunur; hesap başına e-posta uyarısı yoktur.
 - **Cloudflare göstergesi (G-9.10):** Hizmetin alan adının NS kaydı Cloudflare'deyse (`*.ns.cloudflare.com`) müşteri kartının hizmet satırında alan adının yanında Cloudflare logosu görünür; zamanlayıcı bunu 24 saatte bir kontrol eder. Bağlı değilse veya henüz kontrol edilmediyse hiçbir şey görünmez; başka ekranda gösterim yoktur (U-28, T-169).
 - **Gösterim:** Normal durumda ekran değişmez (istisna odaklı). Sorun olan hesapta müşteri kartındaki hizmet satırında rozet, "Bugün"de satır ve Sunucular ekranında özet görünür; ayrıntı ayrı, salt okunur bir "Kullanım" penceresindedir (`docs/UI.md` §Kullanım penceresi).
-- Arşivli müşteri ve iptal edilmiş hizmet uyarı, özet ve Bugün'de görünmez.
+- Arşivli müşteri ve iptal edilmiş hizmet uyarı ve Bugün'de görünmez.
 
-## Gecikmiş borçlar ve özet e-postası
+## Gecikmiş borçlar ve uyarı e-postaları
 
-Vadesi geçip ödenmeyen borç "gecikmiş" olarak işaretlenir ve özette kaç gün geciktiğiyle listelenir. Faiz, gecikme bedeli veya askıya alma yoktur; askıya alma ayrı bir öneri olarak park edildi.
+Vadesi geçip ödenmeyen borç "gecikmiş" olarak işaretlenir. Faiz, gecikme bedeli veya askıya alma yoktur; askıya alma ayrı bir öneri olarak park edildi.
 
 **Gecikme kuralı:** Vade günü boyunca borç açık sayılır. Vadenin ertesi gününden itibaren ödenmemiş tutar kalıyorsa borç gecikmiş olur ve gecikme günü oradan sayılır (vade 01.03 → 02.03'te "1 gün gecikti"). Gün hesabı Europe/Istanbul saatine göre yapılır.
 
-**Özet e-postası** ayarlardan seçilen sıklıkta (Günlük / Aylık, varsayılan ayın 15'i, 09:00) gider; tüm bölümler boşsa gönderilmez. Bölümleri:
+**Uyarı e-postaları (G-19.1):** Dönemlik özet yoktur; kritik olay olduğunda e-posta gider. Her olay bir kez bildirilir, aynı çalışmada biriken olaylar tek e-postada toplanır. Gönderilemeyen e-posta sonraki çalışmada yeniden denenir. Arşivli müşteri ve iptal edilmiş hizmet e-postalarda görünmez.
 
-1. Son özetten bu yana oluşan borçlar (bakiyeden kapatılanlar ayrıca belirtilir)
-2. Ücretsiz devam kararı bekleyenler
-3. Vadesi geçmiş borçlar
+| E-posta | Olaylar | Ne zaman |
+| --- | --- | --- |
+| Site durumu | Site kapandı; bildirilmiş site yeniden açıldı | Yoklamadan hemen sonra |
+| Yaklaşanlar ve gecikenler | Açık borcun vadesine, ücretsiz hizmetin bitişine, SSL ve alan adı kayıt bitişine 7 gün kala; borç gecikince | 09:00'dan sonraki ilk çalışma |
+| Sorunlar | Alan adı artık sunucuyu göstermiyor; sunucu 3 saattir okunamıyor; yenileme işlemi hata verdi | Hemen |
+| Kota | "Sunucu kullanımı ve kota uyarıları" bölümü | Yenilemeden sonra |
 
-Her satırda ilgili kayda bağlantı vardır.
+- Tarih değişirse (vade, bitiş) yeni tarih için yeniden bildirilir.
+- Yedi günden eski gecikmiş borç e-posta olmaz; Bugün'de durur.
+- Sorun düzelip yeniden çıkarsa yeniden bildirilir.
+- Hatırlatma açıkken, yaklaşan yenileme borcunun birincil kişisinde geçerli e-posta yoksa satırda belirtilir.
+- **Alıcılar:** Genel ayarlardaki "Bildirim adresleri" alanına virgülle ayrılmış birden fazla adres yazılabilir; uyarılar hepsine gider. Müşteri yanıtları (yenileme hatırlatması, teklif) yalnız ilk adrese gelir. Liste boşsa uyarı gitmez.
 
 **WhatsApp ile hatırlatma (G-5B.4):** Müşterilere en kolay ulaşılan yol çoğu zaman WhatsApp'tır. Açık her borç için (yenileme borcu olması ya da gecikmiş olması aranmaz) Bugün'deki borç satırında ve müşteri kartının Açık borçlar satırında "WhatsApp" bağlantısı bulunur; tıklanınca birincil kişinin sohbeti hazır yazılmış borç mesajıyla yeni sekmede açılır. Sistem mesajı kendisi göndermez ve gönderildiğini bilmez, bu yüzden hiçbir kayıt tutulmaz; kullanıcı mesajı okuyup WhatsApp'ta kendisi gönderir. Mesaj kişinin adını, hizmetin alan adını ve borç açıklamasını, kalan tutarı, vadeyi (gecikmişse "geçmiştir", değilse "son günü"), varsa firma adı ve IBAN'ı içerir. Birincil kişinin telefonu yoksa ya da geçerli bir numaraya çevrilemiyorsa, borç açık değilse ve müşteri arşivliyse bağlantı çıkmaz. IBAN, Genel ayarlardaki firma bilgilerinde tutulur (TR ile başlayan 26 karakter).
 
@@ -311,7 +317,7 @@ Müşteri talepleri ve ekip içi yapılacaklar WhatsApp'ta kaybolmasın diye tek
   - Atanan kişi, e-posta ve yetki kuralları olduğu gibi geçerlidir. Temizleme hiçbir kayıt yazmaz; kayıt yalnız kullanıcı "Kaydet"e basınca (ya da `Enter`) oluşur.
 - **Görünüm:** İşler ekranı (varsayılan: bana atanan, açık), müşteri kartında "İşler" bölümü ve Bugün'de "Bana atanan işler" bölümü. Süzgeçler: kişi (Bana atanan / Herkes), durum (Açık / Bitti), müşteri, gecikmiş.
 - **Bugün herkesin açılış sayfasıdır:** Dört sayı, borç satırları ve ücretsiz kararlar `money.view`; kota uyarıları `services.view`; "Bana atanan işler" `tasks.manage` ister. İzni olmayan bölümün verisi hiç okunmaz. Zamanlayıcı uyarısı `settings.manage` ister.
-- Özet e-postası (günlük özet) işleri içermez.
+- Uyarı e-postaları işleri içermez.
 
 ## Takvim (Faz 15)
 
@@ -340,7 +346,7 @@ Küçük, tek amaçlı kontroller; müşteri hizmetlerinin alan adları üzerind
 - **SSL denetleyici:** Sertifikanın bitiş tarihi günde bir arka planda okunur ve saklanır; 14 gün içinde bitenler Bugün'de ve takvimde uyarı olur.
 - **WHOIS:** Alan adının kayıt bitiş tarihi ve kayıt şirketi RDAP ile (`.tr` için TRABİS WHOIS ile) okunur ve saklanır; hizmetin bitiş tarihiyle 7 günden fazla fark varsa uyarı satırı gösterilir. Okunamayan sorgu "Okunamadı" yazar, hata olarak ele alınmaz.
 - **Hosting–alan adı eşleşmesi:** Hosting kaleminin alan adının A kaydı, bağlı sunucunun IP adresleriyle karşılaştırılır; eşleşmeyenler Bugün'de "Başka yere taşınmış görünen hostingler" bölümünde (`services.view`) çıkar. Cloudflare'e bağlı alan adlarında sonuç "bilinmiyor" kalır, yanlış alarm verilmez.
-- **Site taraması ve olay kaydı:** Aktif hosting alan adlarına 15 dakikada bir HTTP isteği atılır. Ardışık 2 hata "site kapandı" olayını açar; ilk başarılı yanıt olayı kapatır ("açıldı", süre hesaplanır). Anında e-posta gitmez; olay Bugün'de "Kapalı siteler" bölümünde, takvimde ve günlük özet e-postasında görünür.
+- **Site taraması ve olay kaydı:** Aktif hosting alan adlarına 15 dakikada bir HTTP isteği atılır. Ardışık 2 hata "site kapandı" olayını açar; ilk başarılı yanıt olayı kapatır ("açıldı", süre hesaplanır). Kapanınca ve açılınca e-posta gider; olay Bugün'de "Kapalı siteler" bölümünde ve takvimde de görünür.
 - **E-posta kayıtları:** SPF, DKIM (`default._domainkey`, cPanel varsayılanı) ve DMARC kayıtları denetlenir; eksik ya da hatalı her kayıt için tek cümlelik Türkçe çözüm önerisi verilir.
 - **Kurallar:** Dış sorgu zaman aşımına uğrarsa ya da okunamazsa sonuç "bilinmiyor" olur; hiçbir kontrol borç, hizmet veya ödeme kaydını değiştirmez. Arka plan işleri idempotenttir ve süre bütçelidir (yapılmamış olanı sonraki çalışmada yapar). Yeni Composer paketi eklenmez.
 
@@ -426,7 +432,7 @@ Düz ok "sahip olur", kesikli ok "isteğe bağlı bağlantı" demektir.
 | Ödeme dağıtımı | payment\_allocations | Hangi ödemenin ne kadarı hangi borca düştü |
 | Ödeme yöntemi | payment\_methods | Havale/EFT, kart gibi |
 
-Sunucu bağlantıları için `servers` tablosu (Faz 8), kullanım önbelleği için `account_usages` ve `mailboxes` tabloları (Faz 9) ve ayrıca ayarlar (30 gün, özet sıklığı, ayın günü ve saati, teklif geçerliliği, BCC adresi) ve Laravel'in kendi kullanıcı tablosu bulunur.
+Sunucu bağlantıları için `servers` tablosu (Faz 8), kullanım önbelleği için `account_usages` ve `mailboxes` tabloları (Faz 9) ve ayrıca ayarlar (30 gün, bildirim adresleri, teklif geçerliliği, BCC adresi) ve Laravel'in kendi kullanıcı tablosu bulunur.
 
 **Bilinçli tasarım seçimleri**
 
@@ -437,7 +443,7 @@ Sunucu bağlantıları için `servers` tablosu (Faz 8), kullanım önbelleği i�
 **Silme ve arşiv**
 
 - Hiç borcu veya ödemesi olmayan kayıtlar gerçekten silinebilir.
-- Borcu veya ödemesi olan kayıtlar silinmez, arşivlenir: listelerden ve özetten kaybolur, geçmişiyle sistemde durur, arşivden geri alınabilir. Müşteri hizmetlerinde bunun karşılığı iptaldir.
+- Borcu veya ödemesi olan kayıtlar silinmez, arşivlenir: listelerden ve uyarılardan kaybolur, geçmişiyle sistemde durur, arşivden geri alınabilir. Müşteri hizmetlerinde bunun karşılığı iptaldir.
 - Yanlış girilmiş ödeme silinebilir; dağıtımları geri alınır ve kapattığı borçlar tekrar açık hale gelir.
 
 ## Teknik kararlar ve Claude Code ile çalışma
@@ -465,7 +471,7 @@ Proje Laravel 13 ve PHP 8.3+ ile, tamamen Claude Code tarafından geliştirilece
 
 - Kod GitHub'da tutulur. Her yayın için GitHub Actions testleri çalıştırır, Composer bağımlılıklarını (`vendor`) ve arayüz dosyalarını hazırlar; paket değiştiyse `main` dalına ekler. Hosting `main`'i cPanel'in Git ekranından çeker. Sunucuda Composer gerekmez.
 - Çektikten sonra kullanıcı tarayıcıda gizli anahtarlı yayın adresini bir kez açar; veritabanı güncellemeleri (migration) ve önbellek yenileme hemen çalışır. SSH ve yayın için cron gerekmez.
-- Cron 15 dakikada bir çalıştığı için zamanlanmış işler "tam dakikada çalış" yerine "henüz yapılmadıysa yap" mantığıyla yazılır: borç oluşturma ve dönem ilerletme her çalışmada kontrol edilir, özet e-postası planlanan andan (seçilen gün ve saat) sonraki ilk çalışmada bir kez gönderilir. Atlanan bir cron çalışması hiçbir işi kaybettirmez.
+- Cron 15 dakikada bir çalıştığı için zamanlanmış işler "tam dakikada çalış" yerine "henüz yapılmadıysa yap" mantığıyla yazılır: borç oluşturma ve dönem ilerletme her çalışmada kontrol edilir, her uyarı olayı ilk çalışmada bir kez gönderilir. Atlanan bir cron çalışması hiçbir işi kaybettirmez.
 - İlk kurulum adımları `docs/KURULUM.md`'dedir: PHP 8.3, veritabanı, `public_html/.htaccess` ile `public/` yönlendirmesi, `.env`, */15 cron, deponun cPanel Git ile klonlanması. Rehber 12.10.2026'da canlıda uygulandı (K-5.1).
 
 **Yerel geliştirme (Windows + Docker)**
@@ -499,7 +505,7 @@ MVP, Excel'i bırakıp sistemi günlük kullanmaya başlamayı sağlayan en kü�
 - Ödeme kaydı, otomatik dağıtım, alacak bakiyesi
 - Para birimleri
 - Müşteri listesi, müşteri kartı ve ana panel (yaklaşan yenilemeler, gecikmiş borçlar, toplam alacak)
-- Özet e-postası
+- Uyarı e-postaları
 - Ayarlar, kurulum rehberi ve otomatik yayına alma
 
 Toplu Excel içe aktarma yoktur; mevcut kayıtlar ekranlardan elle girilir ("Bu dönemin borcu: Oluşturma" seçeneğiyle).
@@ -513,11 +519,11 @@ Toplu Excel içe aktarma yoktur; mevcut kayıtlar ekranlardan elle girilir ("Bu 
 | 2 – Veri katmanı | Migration'lar, modeller, enum'lar, factory'ler, örnek veri, model testleri |
 | 3 – İş mantığı | Borç oluşturma, dönem ilerletme, iptal, ödeme dağıtımı, alacak bakiyesi, zamanlanmış görevler; hepsi testli |
 | 4 – Arayüz | Filament ekranları: müşteriler, katalog, müşteri hizmetleri, borçlar, ödemeler, ayarlar |
-| 5 – Yayına alma, panel ve MVP kapanışı | Otomatik yayına alma ve kurulum rehberi, ana panel, özet e-postası, uçtan uca testler, canlıya geçiş |
+| 5 – Yayına alma, panel ve MVP kapanışı | Otomatik yayına alma ve kurulum rehberi, ana panel, özet e-postası (G-19.1 ile kalktı), uçtan uca testler, canlıya geçiş |
 | 6 – Teklifler | Teklif, kalemler, PDF, e-posta gönderimi, kabulde otomatik müşteri ve hizmet (Faz 8 ve 9'dan sonra yapılır) |
 | 7 – İz ve esneklik | Fiyat/tarih değişiklik geçmişi, %50 ön ödeme kuralı |
 | 8 – Sunucu entegrasyonu | WHM reseller ve çok alan adlı cPanel bağlantıları; paket ve hesapların elle "Sunucudan çek" ile içe aktarılması (Faz 6'dan önce yapılır) |
-| 9 – Sunucu kullanımı ve kota uyarıları | Hosting hesaplarının disk, trafik, e-posta kutusu ve sayaç kullanımının okunması, saklanması, gösterilmesi; eşik aşımında uyarı e-postası, özet ve Bugün satırı |
+| 9 – Sunucu kullanımı ve kota uyarıları | Hosting hesaplarının disk, trafik, e-posta kutusu ve sayaç kullanımının okunması, saklanması, gösterilmesi; eşik aşımında uyarı e-postası ve Bugün satırı |
 | 10 ve sonrası | Raporlar, müşteri paneli, askıya alma ve kota uygulama |
 
 Yayına alma Faz 5'in başında kurulur; Faz 4'ten önce canlıda kullanılacak bir şey olmadığı için ilk fazlar ürüne odaklanır. Hosting kaynaklı sürprizleri önlemek için Faz 1'de hosting uyumluluk kontrolü yapılır ve yerel ortam hostingle aynı PHP ve MySQL sürümüne sabitlenir.

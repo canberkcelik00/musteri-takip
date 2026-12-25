@@ -244,7 +244,7 @@ it('reads every setting with one query per request', function () {
     DB::enableQueryLog();
     $settings->renewalLeadDays();
     $settings->usageWarningPercent();
-    $settings->digestTime();
+    $settings->quoteValidityDays();
     DB::disableQueryLog();
 
     expect(DB::getQueryLog())->toBe([]);

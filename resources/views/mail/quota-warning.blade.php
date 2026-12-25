@@ -5,5 +5,5 @@
 
 @include('mail.usage-alerts', ['alerts' => $alerts, 'customerUrl' => $customerUrl])
 
-<x-mail::button :url="$panelUrl">{{ __('digest.open_panel') }}</x-mail::button>
+<x-mail::button :url="$panelUrl">{{ __('mail.open_panel') }}</x-mail::button>
 </x-mail::digest-message>

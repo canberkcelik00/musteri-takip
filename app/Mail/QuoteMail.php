@@ -16,18 +16,21 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class QuoteMail extends Mailable
 {
+    /**
+     * @param  list<string>  $bccAddresses
+     */
     public function __construct(
         public readonly Quote $quote,
         public readonly string $pdf,
         public readonly string $filename,
         public readonly ?string $replyToAddress = null,
-        public readonly ?string $bccAddress = null,
+        public readonly array $bccAddresses = [],
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            bcc: $this->bccAddress === null ? [] : [new Address($this->bccAddress)],
+            bcc: array_map(fn (string $address): Address => new Address($address), $this->bccAddresses),
             replyTo: $this->replyToAddress === null ? [] : [new Address($this->replyToAddress)],
             subject: __('quotes.mail.subject', ['number' => $this->quote->number]),
         );

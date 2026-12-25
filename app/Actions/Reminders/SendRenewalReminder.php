@@ -55,7 +55,7 @@ class SendRenewalReminder
 
         $charge->loadSum('allocations', 'amount');
 
-        Mail::to($recipient)->send(new RenewalReminderMail($charge, $this->settings->notificationEmail()));
+        Mail::to($recipient)->send(new RenewalReminderMail($charge, $this->settings->notificationReplyTo()));
 
         $charge->forceFill(['reminder_sent_at' => now()])->save();
     }

@@ -355,6 +355,8 @@ Kısıtlar: ödeme ve borcun para birimi aynıdır; bir ödemenin dağıtımlar�
 
 **site_incidents** (G-16.6): `customer_service_item_id` (FK, cascade), `domain` (string, olay anındaki alan adı), `started_at` (timestamp), `ended_at` (timestamp, boş = hâlâ kapalı), `reason` (string, boş olabilir; HTTP durumu ya da bağlantı hatası). Açık olay (`ended_at` boş) alan adı başına en çok bir tanedir. Olay silinmez; geçmiştir.
 
+**sent_alerts** (G-19.1): gönderilmiş uyarı e-postalarının kaydı. `kind` (string: `site_down`, `site_up`, `charge_due`, `charge_overdue`, `free_service_ending`, `ssl_expiring`, `domain_expiring`, `domain_moved`, `server_unreachable`, `renewal_failed`), `subject_id` (bigint, türüne göre olay, borç, hizmet, kalem ya da sunucu), `on_date` (date, uyarının konusu olan tarih; sorun türlerinde sabit 2000-01-01), `sent_at` (timestamp); (`kind`, `subject_id`, `on_date`) benzersiz. Sorun türlerinin satırı sorun düzelince silinir.
+
 ## Claude erişimi (Faz 18)
 
 **oauth_clients, oauth_auth_codes, oauth_access_tokens, oauth_refresh_tokens, oauth_device_codes** (`laravel/passport` standart tabloları; U-43). Claude'un kendini kaydettiği uygulamalar (`oauth_clients`: uuid kimlik, ad, geri dönüş adresleri) ile onay sonrası verilen kod ve belirteçler burada durur. Belirteçlerin düz metni saklanmaz: erişim belirteci imzalı bir JWT'dir, tabloda yalnız kimliği, kullanıcısı, istemcisi, kapsamı (`mcp:use`), iptal durumu ve bitişi vardır. Cihaz kodu (`oauth_device_codes`) kullanılmaz. Süresi dolan ve iptal edilen satırları günlük `passport:purge` temizler.
@@ -376,12 +378,8 @@ Kısıtlar: ödeme ve borcun para birimi aynıdır; bir ödemenin dağıtımlar�
 | Anahtar | Varsayılan | Açıklama |
 | --- | --- | --- |
 | renewal_lead_days | 30 | Yenileme borcunun bitişten kaç gün önce oluşacağı |
-| digest_frequency | monthly | Özet e-postasının sıklığı: `daily` (Günlük) / `monthly` (Aylık) |
-| digest_day_of_month | 15 | Aylık özetin gönderildiği gün (1–28) |
-| digest_time | 09:00 | Özet e-postasının saati |
-| notification_email | — | Özetin gideceği adres |
+| notification_email | — | Uyarı e-postalarının gideceği adresler; virgülle ayrılmış liste (G-19.1) |
 | customer_reminders_enabled | 0 | Müşterinin birincil kişisine yenileme hatırlatması e-postası gönderilsin mi: `1` açık / `0` kapalı (G-5B.1) |
-| digest_last_run_at | — | İç durum, ekranda yok: özetin son ele alındığı an (ISO tarih-saat); bir sonraki özetin "yeni borçlar" aralığı buradan başlar |
 | scheduler_last_run_at | — | İç durum, ekranda yok: `app:process-customer-services` komutunun son bitiş anı (ISO tarih-saat); Bugün sayfasındaki zamanlayıcı uyarısı buradan hesaplanır (G-5.6) |
 | scheduler_failed_service_ids | — | İç durum, ekranda yok: son çalışmada hata veren müşteri hizmetlerinin id'leri (JSON liste); hatasız çalışmada silinir (G-5.6) |
 | quote_validity_days | 15 | Teklif geçerlilik süresi (Faz 6) |

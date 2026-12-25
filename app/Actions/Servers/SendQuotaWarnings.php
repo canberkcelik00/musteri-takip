@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * E-mail the hosting resources that newly reached the warning threshold ("henüz yapılmadıysa
- * yap"; docs/DECISIONS.md T-115), one e-mail for all of them, to the notification address. Called
+ * yap"; docs/DECISIONS.md T-115), one e-mail for all of them, to the notification addresses. Called
  * after every refresh run.
  *
  * What was announced is remembered per resource and per mailbox (`warned_levels`,
@@ -36,12 +36,12 @@ class SendQuotaWarnings
     {
         $now = Carbon::now(config('app.timezone'))->startOfSecond();
         $alerts = $this->listUsageAlerts->handle();
-        $recipient = $this->settings->notificationEmail();
+        $recipients = $this->settings->notificationEmails();
 
-        $toSend = $recipient === null ? collect() : $alerts->filter(fn (UsageAlert $alert): bool => $alert->needsWarning())->values();
+        $toSend = $recipients === [] ? collect() : $alerts->filter(fn (UsageAlert $alert): bool => $alert->needsWarning())->values();
 
         if ($toSend->isNotEmpty()) {
-            Mail::to($recipient)->send(new QuotaWarningMail($toSend, $now, $this->settings->usageWarningPercent()));
+            Mail::to($recipients)->send(new QuotaWarningMail($toSend, $now, $this->settings->usageWarningPercent()));
         }
 
         $this->recordWarned($alerts, $toSend, $now);

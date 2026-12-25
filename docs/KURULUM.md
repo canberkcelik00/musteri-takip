@@ -155,7 +155,7 @@ Notlar:
 
 ## 10. Cron (zamanlayıcı)
 
-Uygulamanın kendi işleri (yenileme borçlarını oluşturma, dönem ilerletme, günlük özet) tek bir cron çağrısıyla çalışır. Bu cron yayınla ilgili değildir; bir kez kurulur.
+Uygulamanın kendi işleri (yenileme borçlarını oluşturma, dönem ilerletme, uyarı e-postaları) tek bir cron çağrısıyla çalışır. Bu cron yayınla ilgili değildir; bir kez kurulur.
 
 1. cPanel → **Cron İşleri** (Cron Jobs) → "Ortak Ayarlar" (Common Settings) listesinden **Her 15 dakikada bir** (`*/15 * * * *`).
 2. Komut (tek satır):

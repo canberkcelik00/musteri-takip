@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 
 /**
  * The hosting quota warning (docs/PRD.md "Sunucu kullanımı ve kota uyarıları"): everything that
- * newly crossed the warning threshold, in one e-mail to the notification address. Sent
+ * newly crossed the warning threshold, in one e-mail to the notification addresses. Sent
  * synchronously by SendQuotaWarnings; there is no queue worker on the hosting. Every row links to
  * the customer's card.
  */

@@ -13,19 +13,19 @@ beforeEach(function () {
     $this->travelTo('2027-02-10 10:00:00');
 });
 
-it('runs on every scheduler call without overlapping, between the customer services and the digest', function () {
+it('runs on every scheduler call without overlapping, between the customer services and the due alerts', function () {
     $commands = collect(app(Schedule::class)->events())
         ->map(fn (Event $event): string => (string) $event->command)
         ->values();
 
     $servicesIndex = $commands->search(fn (string $command): bool => str_contains($command, 'app:process-customer-services'));
     $remindersIndex = $commands->search(fn (string $command): bool => str_contains($command, 'app:send-renewal-reminders'));
-    $digestIndex = $commands->search(fn (string $command): bool => str_contains($command, 'app:send-digest'));
+    $alertsIndex = $commands->search(fn (string $command): bool => str_contains($command, 'app:send-due-alerts'));
     $event = app(Schedule::class)->events()[$remindersIndex];
 
     expect($remindersIndex)->not->toBeFalse()
         ->and($remindersIndex)->toBeGreaterThan($servicesIndex)
-        ->and($remindersIndex)->toBeLessThan($digestIndex)
+        ->and($remindersIndex)->toBeLessThan($alertsIndex)
         ->and($event->expression)->toBe('* * * * *')
         ->and($event->withoutOverlapping)->toBeTrue()
         ->and($event->expiresAt)->toBe(60);

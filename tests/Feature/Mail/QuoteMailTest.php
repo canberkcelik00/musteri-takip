@@ -14,7 +14,7 @@ function quoteMailFor(Quote $quote, ?string $replyTo = null, ?string $bcc = null
 {
     $quote->load(['customer.primaryContact', 'items']);
 
-    return new QuoteMail($quote, '%PDF-1.7 sahte', $quote->number.'.pdf', $replyTo, $bcc);
+    return new QuoteMail($quote, '%PDF-1.7 sahte', $quote->number.'.pdf', $replyTo, $bcc === null ? [] : [$bcc]);
 }
 
 it('has the quote number in the subject', function () {

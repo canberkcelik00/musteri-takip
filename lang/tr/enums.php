@@ -44,11 +44,6 @@ return [
         'day' => 'Gün',
     ],
 
-    'digest_frequency' => [
-        'daily' => 'Günlük',
-        'monthly' => 'Aylık',
-    ],
-
     'mcp_access' => [
         'read' => 'Yalnız okuma',
         'read_write' => 'Okuma ve yazma',

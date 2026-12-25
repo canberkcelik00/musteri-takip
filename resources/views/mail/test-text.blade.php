@@ -3,4 +3,4 @@
 
 {{ __('test_mail.body') }}
 
-{{ __('digest.open_panel') }}: {{ $panelUrl }}
+{{ __('mail.open_panel') }}: {{ $panelUrl }}
