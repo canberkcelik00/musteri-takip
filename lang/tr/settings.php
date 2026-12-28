@@ -35,6 +35,7 @@ return [
     'save' => 'Kaydet',
     'saved' => 'Ayarlar kaydedildi.',
     'send_test_email' => 'Test e-postası gönder',
+    'sending_test_email' => 'Gönderiliyor…',
     'test_email_sent' => 'Test e-postası kayıtlı bildirim adreslerine (:email) gönderildi.',
     'test_email_unsaved' => 'Kayıtlı adresler kullanıldı; formdaki değişiklik henüz kaydedilmedi.',
     'test_email_no_address' => 'Önce bildirim adresini girip kaydedin.',

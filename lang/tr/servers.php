@@ -23,6 +23,7 @@ return [
     'empty_description' => 'WHM reseller veya cPanel bağlantısı ekleyin; paketleri ve hesapları sunucudan çekebilirsiniz.',
 
     'test_connection' => 'Bağlantıyı dene',
+    'testing_connection' => 'Deneniyor…',
     'unlimited' => 'Limitsiz',
     'import_failed' => 'Hesap aktarılamadı. Ayrıntı günlüğe yazıldı.',
     'import_server_catalog_missing' => 'Bu sunucuya alan adlarına atanacak hosting hizmeti seçilmemiş.',

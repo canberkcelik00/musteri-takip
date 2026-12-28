@@ -11,6 +11,8 @@ return [
     'tab_mail' => 'E-posta',
     'loading' => 'Kayıtlar sorgulanıyor…',
     'refresh' => 'Yeniden sorgula',
+    'refreshing' => 'Sorgulanıyor…',
+    'checked_at' => 'Son sorgu: :time',
     'unreadable' => 'Okunamadı',
     'no_record' => 'Kayıt yok',
     'registration_ends' => 'Kayıt bitişi',

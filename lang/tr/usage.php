@@ -34,6 +34,7 @@ return [
     'view' => 'Kullanımı gör',
     'heading' => 'Kullanım',
     'refresh' => 'Şimdi yenile',
+    'refreshing' => 'Yenileniyor…',
     'refreshed' => 'Kullanım yenilendi.',
     'refresh_failed' => 'Son yenileme başarısız: :reason.',
     'failure' => [

@@ -119,7 +119,7 @@
     </div>
 
     <x-slot:footer>
-        <x-ui.button wire:click="refreshUsage" class="ui-mr-auto">{{ __('usage.refresh') }}</x-ui.button>
+        <x-ui.button wire:click="refreshUsage" :busy="__('usage.refreshing')" class="ui-mr-auto">{{ __('usage.refresh') }}</x-ui.button>
         <x-ui.button x-on:click="$dispatch('close-window')">{{ __('actions.close') }}</x-ui.button>
     </x-slot:footer>
 </x-ui.window>

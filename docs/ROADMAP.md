@@ -685,6 +685,10 @@ Karar (kullanıcı, U-42, T-188, U-43): uygulama `/mcp` adresinde bir MCP sunucu
   - Yapılacak: `PublicResolver` (Cloudflare, ardından Google; DNS-over-HTTPS), `HttpProbe` bu adreslerle bağlanır, yönlendirmeler aynı yoldan çözülür, son çare sunucunun DNS'i (U-47).
   - Kabul: Cloudflare'in verdiği IP ile bağlanılır; Cloudflare cevap vermezse Google'a sorulur; ikisine de ulaşılamazsa sunucunun DNS'i kullanılır; bilinmeyen ad "kapalı" sayılır; yönlendirilen ad da aynı yoldan çözülür (testli).
 
+- [x] **G-19.4 DNS sorguları genel DNS'te ve düğmelerde bekleme durumu** — Bağımlılık: G-19.3
+  - Yapılacak: `DnsLookup` yanıtları `PublicResolver`'dan alır (U-48), alt çizgili adlar (`_dmarc`, `_domainkey`) sorgulanır; basılan düğme iş bitene kadar kilitli ve işaretli, uzun işlerde yazısı değişir; alan adı penceresinde "Son sorgu" saati.
+  - Kabul: Her kayıt türü genel DNS'ten okunur; ikisine de ulaşılamazsa sunucunun DNS'i kullanılır; DKIM ve DMARC adları sorgulanır; "Yeniden sorgula" sürerken kilitlidir ve "Sorgulanıyor…" yazar; son sorgu saati yenilenir (testli).
+
 ## Faz 7 ve sonrası
 
 Fiyat/tarih geçmişi, %50 ön ödeme kuralı ve sonraki fazların görevleri, sistem bir süre kullanıldıktan sonra yazılacak. Böylece gerçek kullanımdan çıkan ihtiyaçlar planlamaya dahil edilir.

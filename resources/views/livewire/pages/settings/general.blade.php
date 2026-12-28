@@ -49,7 +49,7 @@
         </div>
 
         <div class="mt-5 flex justify-end gap-2">
-            <x-ui.button wire:click="sendTestEmail" type="button">{{ __('settings.send_test_email') }}</x-ui.button>
+            <x-ui.button wire:click="sendTestEmail" type="button" :busy="__('settings.sending_test_email')">{{ __('settings.send_test_email') }}</x-ui.button>
             <x-ui.button type="submit" variant="primary">{{ __('settings.save') }}</x-ui.button>
         </div>
     </x-ui.card>

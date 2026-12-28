@@ -75,6 +75,45 @@
     padding: 0;
 }
 
+/* ---- Waiting: Livewire marks the pressed button with data-loading ---- */
+
+button[data-loading] {
+    opacity: 0.6;
+    pointer-events: none;
+    cursor: wait;
+}
+
+.ui-btn[data-loading]:not(.ui-btn-icon)::after {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--mt-radius-pill);
+    content: '';
+    animation: ui-spin 0.7s linear infinite;
+}
+
+@keyframes ui-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ui-btn-busy,
+[data-loading] > .ui-btn-idle {
+    display: none;
+}
+
+[data-loading] > .ui-btn-busy {
+    display: inline;
+}
+
+/* Old results while they are being asked again. */
+.ui-is-stale {
+    opacity: 0.5;
+}
+
 /* ---- Badge: dot + text, four colors only ---- */
 
 .ui-badge {

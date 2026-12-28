@@ -25,7 +25,7 @@
             <div class="ui-actions-section is-full">
                 <h3>{{ __('servers.actions_section') }}</h3>
                 <div class="ui-actions-row">
-                    <x-ui.button wire:click="testConnection">{{ __('servers.test_connection') }}</x-ui.button>
+                    <x-ui.button wire:click="testConnection" :busy="__('servers.testing_connection')">{{ __('servers.test_connection') }}</x-ui.button>
                 </div>
                 <div class="ui-actions-row">
                     @if ($record->isArchived())

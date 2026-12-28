@@ -35,6 +35,9 @@ class CheckDomain extends Component
     /** @var array<string, list<string>|null> */
     public array $records = [];
 
+    /** When the window last asked (H:i:s), so an unchanged answer still shows that it ran. */
+    public ?string $checkedAt = null;
+
     public bool $registrationLoaded = false;
 
     /** @var array{expires_on: string|null, registrar: string|null, stored: bool, nameservers: list<string>, nameservers_differ: bool, mismatches: list<array{customer: string, service_end: string, days: int}>}|null */
@@ -64,6 +67,7 @@ class CheckDomain extends Component
 
         $this->records = app(CheckDomainDns::class)->handle($this->host) ?? [];
         $this->loaded = true;
+        $this->checkedAt = now()->format('H:i:s');
     }
 
     /**

@@ -22,6 +22,7 @@ return [
     'no_recipient' => 'Birincil kişinin geçerli e-postası yok.',
     'sent_on' => 'Hatırlatma gönderildi: :date',
     'send' => 'Hatırlatma gönder',
+    'sending' => 'Gönderiliyor…',
     'send_heading' => 'Yenileme hatırlatması gönder',
     'send_confirm' => ':email adresine yenileme hatırlatması gönderilsin mi?',
     'last_sent' => 'Son gönderim: :date',

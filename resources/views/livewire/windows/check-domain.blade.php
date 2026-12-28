@@ -2,7 +2,7 @@
     @if ($host === null)
         <div class="ui-error-box" role="alert">{{ __('domain_check.invalid', ['domain' => $typed]) }}</div>
     @else
-        <div x-data="{ tab: 'dns' }" @if (! $loaded) wire:init="load" @endif>
+        <div x-data="{ tab: 'dns' }" @if (! $loaded) wire:init="load" @endif wire:loading.class="ui-is-stale" wire:target="refresh">
             <x-ui.segmented
                 x-model="tab"
                 :options="[
@@ -116,12 +116,16 @@
                     @endif
                 @endif
             </div>
+
+            @if ($checkedAt !== null)
+                <p class="ui-hint ui-mt-3" role="status">{{ __('domain_check.checked_at', ['time' => $checkedAt]) }}</p>
+            @endif
         </div>
     @endif
 
     <x-slot:footer>
         @if ($host !== null)
-            <x-ui.button wire:click="refresh" class="ui-mr-auto">{{ __('domain_check.refresh') }}</x-ui.button>
+            <x-ui.button wire:click="refresh" :busy="__('domain_check.refreshing')" class="ui-mr-auto">{{ __('domain_check.refresh') }}</x-ui.button>
         @endif
         <x-ui.button x-on:click="$dispatch('close-window')">{{ __('actions.close') }}</x-ui.button>
     </x-slot:footer>

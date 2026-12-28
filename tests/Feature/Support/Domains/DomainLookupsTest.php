@@ -67,6 +67,74 @@ it('does not ask DNS about an invalid host', function () {
     expect((new DnsLookup)->records('not a host', DnsRecordType::A))->toBeNull();
 });
 
+/**
+ * A DNS lookup whose server resolver is replaced, so that no test asks a real name server.
+ */
+function lookupWithServerAnswer(array|false $answer): DnsLookup
+{
+    return new class($answer) extends DnsLookup
+    {
+        /** @var list<string> */
+        public array $askedServer = [];
+
+        public function __construct(private readonly array|false $answer)
+        {
+            parent::__construct();
+        }
+
+        protected function systemRecords(string $name, DnsRecordType $type): array|false
+        {
+            $this->askedServer[] = "{$name} {$type->value}";
+
+            return $this->answer;
+        }
+    };
+}
+
+it('reads each record type from the public resolver, not the server', function (DnsRecordType $type, int $number, string $data, string $expected) {
+    Http::fake(['https://1.1.1.1/*' => Http::response(['Status' => 0, 'Answer' => [
+        ['type' => $number, 'data' => $data],
+        ['type' => 46, 'data' => 'something else'],
+    ]])]);
+    $lookup = lookupWithServerAnswer([]);
+
+    expect($lookup->records('logi.com.tr', $type))->toBe([$expected])->and($lookup->askedServer)->toBe([]);
+    Http::assertSent(fn (Request $request): bool => $request['type'] === strtoupper($type->value) && $request['name'] === 'logi.com.tr');
+})->with([
+    'A' => [DnsRecordType::A, 1, '104.21.39.5', '104.21.39.5'],
+    'AAAA' => [DnsRecordType::Aaaa, 28, '2001:DB8::1', '2001:db8::1'],
+    'MX' => [DnsRecordType::Mx, 15, '0 Mail.logi.com.tr.', '0 mail.logi.com.tr'],
+    'NS' => [DnsRecordType::Ns, 2, 'maisie.ns.cloudflare.com.', 'maisie.ns.cloudflare.com'],
+    'CNAME' => [DnsRecordType::Cname, 5, 'target.logi.com.', 'target.logi.com'],
+    'TXT in quoted chunks' => [DnsRecordType::Txt, 16, '"v=DKIM1; p=abc" "def"', 'v=DKIM1; p=abcdef'],
+    'TXT plain' => [DnsRecordType::Txt, 16, 'v=spf1 -all', 'v=spf1 -all'],
+]);
+
+it('asks about names under service labels', function (string $name) {
+    Http::fake(['https://1.1.1.1/*' => Http::response(['Status' => 0, 'Answer' => [['type' => 16, 'data' => 'x']]])]);
+
+    expect(lookupWithServerAnswer([])->records($name, DnsRecordType::Txt))->toBe(['x']);
+    Http::assertSent(fn (Request $request): bool => $request['name'] === $name);
+})->with(['_dmarc.logi.com.tr', 'default._domainkey.logi.com.tr']);
+
+it('tells a missing name from a failed lookup', function (int $status, ?array $expected) {
+    Http::fake(['*' => Http::response(['Status' => $status])]);
+    $lookup = lookupWithServerAnswer([]);
+
+    expect($lookup->records('logi.com', DnsRecordType::A))->toBe($expected)->and($lookup->askedServer)->toBe([]);
+})->with(['no such name' => [3, []], 'server failure' => [2, null]]);
+
+it('asks the server DNS only when neither public resolver can be reached', function (array|false $answer, ?array $expected) {
+    Http::fake(fn () => throw new ConnectionException('timed out'));
+    $lookup = lookupWithServerAnswer($answer);
+
+    expect($lookup->records('logi.com.tr', DnsRecordType::A))->toBe($expected)
+        ->and($lookup->askedServer)->toBe(['logi.com.tr a']);
+})->with([
+    'it answers' => [[['ip' => '1.2.3.4']], ['1.2.3.4']],
+    'it fails too' => [false, null],
+]);
+
 it('reads the expiry and issuer of a parsed certificate', function () {
     $lookup = new TlsCertificateLookup;
 

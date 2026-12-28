@@ -71,6 +71,27 @@ it('reads every record type of the domain once the window is open and shows them
     expect($fake->asked)->toHaveCount(6)->and($fake->asked[0])->toBe('logi.com.tr a');
 });
 
+it('shows when it last asked, so an unchanged answer still shows that it ran', function () {
+    fakeDnsAnswers(['a' => ['1.2.3.4']]);
+    $this->travelTo('2026-12-28 12:04:31');
+
+    $window = Livewire::test(CheckDomain::class, ['domain' => 'logi.com.tr'])
+        ->call('load')
+        ->assertSee(__('domain_check.checked_at', ['time' => '12:04:31']));
+
+    $this->travelTo('2026-12-28 12:05:02');
+
+    $window->call('refresh')->assertSee(__('domain_check.checked_at', ['time' => '12:05:02']));
+});
+
+it('locks "Yeniden sorgula" and says it is asking while the request runs', function () {
+    fakeDnsAnswers([]);
+
+    Livewire::test(CheckDomain::class, ['domain' => 'logi.com.tr'])
+        ->assertSeeHtml('wire:loading.attr="disabled" wire:target="refresh"')
+        ->assertSeeHtml('<span class="ui-btn-busy">'.__('domain_check.refreshing').'</span>');
+});
+
 it('does not ask DNS again on a re-render', function () {
     $fake = fakeDnsAnswers(['a' => ['1.2.3.4']]);
 
