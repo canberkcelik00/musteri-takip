@@ -255,7 +255,7 @@ Vadesi geçip ödenmeyen borç "gecikmiş" olarak işaretlenir. Faiz, gecikme be
 | E-posta | Olaylar | Ne zaman |
 | --- | --- | --- |
 | Site durumu | Site kapandı; bildirilmiş site yeniden açıldı | Yoklamadan hemen sonra |
-| Yaklaşanlar ve gecikenler | Açık borcun vadesine, ücretsiz hizmetin bitişine, SSL ve alan adı kayıt bitişine 7 gün kala; borç gecikince | 09:00'dan sonraki ilk çalışma |
+| Yaklaşanlar ve gecikenler | Açık borcun vadesine, ücretsiz hizmetin bitişine ve SSL bitişine 7 gün kala; alan adı kayıt bitişine 30, 7 ve 1 gün kala ve süre dolunca; borç gecikince | 09:00'dan sonraki ilk çalışma |
 | Sorunlar | Alan adı artık sunucuyu göstermiyor; sunucu 3 saattir okunamıyor; yenileme işlemi hata verdi | Hemen |
 | Kota | "Sunucu kullanımı ve kota uyarıları" bölümü | Yenilemeden sonra |
 
@@ -345,6 +345,7 @@ Küçük, tek amaçlı kontroller; müşteri hizmetlerinin alan adları üzerind
 - **DNS:** A, AAAA, MX, NS, TXT ve CNAME kayıtları anlık sorulur, saklanmaz.
 - **SSL denetleyici:** Sertifikanın bitiş tarihi günde bir arka planda okunur ve saklanır; 14 gün içinde bitenler Bugün'de ve takvimde uyarı olur.
 - **WHOIS:** Alan adının kayıt bitiş tarihi ve kayıt şirketi RDAP ile (`.tr` için TRABİS WHOIS ile) okunur ve saklanır; hizmetin bitiş tarihiyle 7 günden fazla fark varsa uyarı satırı gösterilir. Okunamayan sorgu "Okunamadı" yazar, hata olarak ele alınmaz.
+- **Alan adı bitiş uyarısı (G-19.5):** Kayıt kurumundan okunan bitişe 30 gün veya daha az kalan (ya da süresi dolan) alan adı Bugün'ün en üstünde görünür (`services.view`). Hizmetin tarihine ve borca bakılmaz; satır, kayıt kurumu daha ileri bir tarih verince kalkar. İptal edilen hizmet ve arşivli müşteri görünmez.
 - **Hosting–alan adı eşleşmesi:** Hosting kaleminin alan adının A kaydı, bağlı sunucunun IP adresleriyle karşılaştırılır; eşleşmeyenler Bugün'de "Başka yere taşınmış görünen hostingler" bölümünde (`services.view`) çıkar. Cloudflare'e bağlı alan adlarında sonuç "bilinmiyor" kalır, yanlış alarm verilmez.
 - **Site taraması ve olay kaydı:** Aktif hosting alan adlarına 15 dakikada bir HTTP isteği atılır. Alan adının IP adresi önce Cloudflare'e, ulaşılamazsa Google'a sorulur; ikisine de ulaşılamazsa sunucunun kendi DNS'i kullanılır (G-19.3). Diğer DNS sorguları (alan adı penceresi, e-posta kayıtları, hosting–alan adı eşleşmesi) da aynı sırayı izler (G-19.4). Ardışık 2 hata "site kapandı" olayını açar; ilk başarılı yanıt olayı kapatır ("açıldı", süre hesaplanır). Kapanınca ve açılınca e-posta gider; olay Bugün'de "Kapalı siteler" bölümünde ve takvimde de görünür.
 - **E-posta kayıtları:** SPF, DKIM (`default._domainkey`, cPanel varsayılanı) ve DMARC kayıtları denetlenir; eksik ya da hatalı her kayıt için tek cümlelik Türkçe çözüm önerisi verilir.

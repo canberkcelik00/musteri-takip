@@ -174,3 +174,48 @@ it('e-mails a domain registration that ends within seven days, once', function (
 
     Mail::assertSent(DueAlertMail::class, fn (DueAlertMail $mail): bool => $mail->domains->pluck('id')->all() === [$item->id] && $mail->certificates->isEmpty());
 });
+
+function domainEnding(string $date): CustomerServiceItem
+{
+    $item = certificateEnding('2027-06-01');
+    $item->forceFill(['ssl_expires_at' => null, 'registration_expires_at' => $date])->save();
+
+    return $item->refresh();
+}
+
+it('e-mails a domain thirty, seven and one day before its end and once after it', function () {
+    Mail::fake();
+    domainEnding('2027-03-12');
+
+    foreach (['2027-02-10' => 1, '2027-02-11' => 0, '2027-03-05' => 1, '2027-03-06' => 0, '2027-03-11' => 1, '2027-03-12' => 0, '2027-03-13' => 1, '2027-03-14' => 0] as $day => $expected) {
+        $this->travelTo($day.' 10:00:00');
+
+        expect(app(SendDueAlerts::class)->handle())->toBe($expected, $day)
+            ->and(app(SendDueAlerts::class)->handle())->toBe(0, $day);
+    }
+
+    Mail::assertSent(DueAlertMail::class, 4);
+});
+
+it('leaves out a domain that ends in more than thirty days or ended over a week ago', function () {
+    Mail::fake();
+    domainEnding('2027-03-13');
+    domainEnding('2027-02-02');
+
+    expect(app(SendDueAlerts::class)->handle())->toBe(0);
+});
+
+it('says in the e-mail that a domain has expired', function () {
+    domainEnding('2027-02-09');
+    $sent = null;
+    Mail::fake();
+
+    app(SendDueAlerts::class)->handle();
+
+    Mail::assertSent(DueAlertMail::class, function (DueAlertMail $mail) use (&$sent): bool {
+        $sent = $mail;
+
+        return true;
+    });
+    $sent->assertSeeInHtml(__('alerts.due.expired'))->assertSeeInText(__('alerts.due.expired'));
+});

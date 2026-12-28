@@ -58,7 +58,7 @@
 <tr>
 <td class="dg-td"><a href="{{ $customerUrl($item->customerService->customer_id) }}">{{ $item->customerService->customer->short_name }}</a></td>
 <td class="dg-td">{{ $item->details['domain'] ?? $item->customerService->name }}</td>
-<td class="dg-td dg-nowrap">{{ $item->{$column}->format('d.m.Y') }}</td>
+<td class="dg-td dg-nowrap">{{ $item->{$column}->format('d.m.Y') }}@if ($section === 'domains' && $item->{$column}->toDateString() < $date->toDateString())<br>@include('mail.digest.badge', ['color' => 'danger', 'label' => __('alerts.due.expired')])@endif</td>
 </tr>
 @endforeach
 </table>

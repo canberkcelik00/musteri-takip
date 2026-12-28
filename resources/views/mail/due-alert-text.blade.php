@@ -28,7 +28,8 @@
 
 {{ __('alerts.due.'.$section) }} ({{ $items->count() }})
 @foreach ($items as $item)
-- {{ $item->customerService->customer->short_name }} | {{ $item->details['domain'] ?? $item->customerService->name }} | {{ __('mail.column.ends') }} {{ $item->{$column}->format('d.m.Y') }}
+- {{ $item->customerService->customer->short_name }} | {{ $item->details['domain'] ?? $item->customerService->name }} | {{ __('mail.column.ends') }} {{ $item->{$column}->format('d.m.Y') }}@if ($section === 'domains' && $item->{$column}->toDateString() < $date->toDateString()) | {{ __('alerts.due.expired') }}@endif
+
   {{ $customerUrl($item->customerService->customer_id) }}
 @endforeach
 @endif

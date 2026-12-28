@@ -14,6 +14,7 @@ use App\Mcp\Tools\ListPayments;
 use App\Mcp\Tools\ListTasks;
 use App\Mcp\Tools\SearchCustomers;
 use App\Mcp\Tools\TodaySummary;
+use App\Models\CatalogService;
 use App\Models\Charge;
 use App\Models\Contact;
 use App\Models\Customer;
@@ -461,4 +462,18 @@ it('does not let a user without services.view read the usage', function () {
 it('rejects a missing or unknown customer for the usage tool', function () {
     mcpAs(User::factory()->admin()->create())->tool(CustomerUsage::class, ['customer_id' => 999])->assertHasErrors();
     mcpAs(User::factory()->admin()->create())->tool(CustomerUsage::class)->assertHasErrors();
+});
+
+it('lists domains whose registration ends within thirty days in the today summary', function () {
+    $this->travelTo('2026-12-01 10:00:00');
+    $item = CustomerService::factory()
+        ->forCatalogService(CatalogService::factory()->create(['type' => ServiceType::Domain]))
+        ->create(['start_date' => '2026-11-27', 'end_date' => '2027-11-27'])
+        ->items()->firstOrFail();
+    $item->forceFill(['details' => ['domain' => 'ornek.com.tr']])->save();
+    $item->forceFill(['registration_expires_at' => '2026-12-09'])->save();
+
+    mcpAs(User::factory()->admin()->create())->tool(TodaySummary::class)
+        ->assertOk()
+        ->assertSee(['domains_ending', 'ornek.com.tr', '2026-12-09']);
 });

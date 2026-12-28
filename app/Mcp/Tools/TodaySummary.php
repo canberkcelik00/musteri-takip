@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  * The "Bugün" page for Claude: the money numbers (only with money.view, as on the page) and the to-do sections of
  * ListTodayTasks, which already leaves out what the user may not see.
  */
-#[Description('The "today" overview: open, overdue and this month\'s debt per currency, services up for renewal, and the to-do lists (overdue and soon due charges, free services awaiting a decision, my open tasks, hosting quota warnings, ending SSL certificates, domains pointing elsewhere, sites that are down). Sections the user may not see come back empty.')]
+#[Description('The "today" overview: open, overdue and this month\'s debt per currency, services up for renewal, and the to-do lists (domain registrations ending within 30 days, overdue and soon due charges, free services awaiting a decision, my open tasks, hosting quota warnings, ending SSL certificates, domains pointing elsewhere, sites that are down). Sections the user may not see come back empty.')]
 #[IsReadOnly]
 #[IsIdempotent]
 class TodaySummary extends BaseTool
@@ -40,6 +40,13 @@ class TodaySummary extends BaseTool
         return Response::structured([
             'today' => today()->toDateString(),
             'money' => $user->can(Permission::MoneyView->value) ? $this->moneySummary() : null,
+            'domains_ending' => [
+                'total' => $sections['domains']['total'],
+                'items' => $sections['domains']['items']->map(fn (CustomerServiceItem $item): array => [
+                    ...$this->itemOwner($item),
+                    'registration_expires_at' => $item->registration_expires_at?->toDateString(),
+                ])->all(),
+            ],
             'overdue_charges' => [
                 'total' => $sections['overdue']['total'],
                 'items' => $sections['overdue']['items']->map(fn (Charge $charge): array => self::chargeRow($charge))->all(),

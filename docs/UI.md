@@ -159,7 +159,7 @@ Referans: [takvim taslağı](https://claude.ai/artifact/S3s1gtvjgj87edJ1p4Qtqq);
 
 - **Açılış yerleri:** Ctrl+K'ya alan adına benzeyen terim yazılınca sonuçların başında "Alan adını kontrol et: logi.com.tr" satırı; müşteri kartındaki Alan adları kartında her satırda ikincil, metinli "Kontrol et". Menüde ayrı sayfa yoktur.
 - **Pencere:** 640 px; başlıkta alan adı; iOS bölümlü denetim **DNS · SSL · WHOIS · E-posta**. Her sekme okunamayan sorguda "Okunamadı" yazar (kırmızı hata değil). WHOIS'te hizmet bitişiyle 7 günden fazla fark varsa amber uyarı satırı; E-posta sekmesinde her eksik kayıt için tek cümlelik çözüm.
-- **Bugün'e eklenen bölümler** (yalnız ilgili izinle; sorun yokken görünmez): "Kapalı siteler" (site adı, ne zamandır kapalı), "SSL 14 gün içinde bitiyor", "Başka yere taşınmış görünen hostingler"; hepsinde satıra tıklamak müşteri kartını açar.
+- **Bugün'e eklenen bölümler** (yalnız ilgili izinle; sorun yokken görünmez): listenin en üstünde "Alan adı 30 gün içinde bitiyor" (G-19.5; 7 gün ve altı kırmızı, öncesi amber, düğme "Kontrol et"), ayrıca "Kapalı siteler" (site adı, ne zamandır kapalı), "SSL 14 gün içinde bitiyor", "Başka yere taşınmış görünen hostingler"; hepsinde satıra tıklamak müşteri kartını açar.
 
 ### Ödeme penceresi ve bildirim (Faz 14, U-32)
 

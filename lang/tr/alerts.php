@@ -28,6 +28,7 @@ return [
         'free_question' => 'Yeni döneme ücretsiz devam edecek mi?',
         'ssl' => 'Bitişi yaklaşan SSL sertifikaları',
         'domains' => 'Kayıt süresi biten alan adları',
+        'expired' => 'Süresi doldu',
         'no_reminder_email' => 'Müşteriye hatırlatma gitmiyor: birincil kişinin geçerli e-postası yok',
     ],
 ];

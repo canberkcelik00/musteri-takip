@@ -689,6 +689,10 @@ Karar (kullanıcı, U-42, T-188, U-43): uygulama `/mcp` adresinde bir MCP sunucu
   - Yapılacak: `DnsLookup` yanıtları `PublicResolver`'dan alır (U-48), alt çizgili adlar (`_dmarc`, `_domainkey`) sorgulanır; basılan düğme iş bitene kadar kilitli ve işaretli, uzun işlerde yazısı değişir; alan adı penceresinde "Son sorgu" saati.
   - Kabul: Her kayıt türü genel DNS'ten okunur; ikisine de ulaşılamazsa sunucunun DNS'i kullanılır; DKIM ve DMARC adları sorgulanır; "Yeniden sorgula" sürerken kilitlidir ve "Sorgulanıyor…" yazar; son sorgu saati yenilenir (testli).
 
+- [x] **G-19.5 Alan adı kayıt bitişi uyarısı** — Bağımlılık: G-19.1, G-16.4
+  - Yapılacak: Bugün'ün en üstünde 30 gün içinde biten alan adları; e-posta 30, 7, 1 gün kala ve süre dolunca.
+  - Kabul: Hizmet bitişi ileride olsa da kayıt tarihine göre görünür; yeni tarih okununca kalkar; her e-posta aşaması bir kez gider; iptal edilmiş hizmet ve arşivli müşteri görünmez; `services.view` olmayan görmez (testli).
+
 ## Faz 7 ve sonrası
 
 Fiyat/tarih geçmişi, %50 ön ödeme kuralı ve sonraki fazların görevleri, sistem bir süre kullanıldıktan sonra yazılacak. Böylece gerçek kullanımdan çıkan ihtiyaçlar planlamaya dahil edilir.

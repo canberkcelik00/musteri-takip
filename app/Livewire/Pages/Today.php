@@ -90,14 +90,15 @@ class Today extends Component
             'canSeeMoney' => $canSeeMoney,
             'stats' => $summary !== null ? $this->stats($summary) : null,
             'rows' => $this->rows($tasks, $whatsApp),
-            'taskCount' => $tasks['overdue']['total'] + $tasks['due_soon']['total'] + $tasks['free_decisions']['row_total'] + $tasks['my_tasks']['total'] + $tasks['quota']['total'] + $tasks['ssl']['total'] + $tasks['moved']['total'] + $tasks['down']['total'],
-            'isEmpty' => $tasks['overdue']['total'] === 0 && $tasks['due_soon']['total'] === 0 && $tasks['free_decisions']['total'] === 0 && $tasks['my_tasks']['total'] === 0 && $tasks['quota']['total'] === 0 && $tasks['ssl']['total'] === 0 && $tasks['moved']['total'] === 0 && $tasks['down']['total'] === 0,
+            'taskCount' => $tasks['domains']['total'] + $tasks['overdue']['total'] + $tasks['due_soon']['total'] + $tasks['free_decisions']['row_total'] + $tasks['my_tasks']['total'] + $tasks['quota']['total'] + $tasks['ssl']['total'] + $tasks['moved']['total'] + $tasks['down']['total'],
+            'isEmpty' => $tasks['domains']['total'] === 0 && $tasks['overdue']['total'] === 0 && $tasks['due_soon']['total'] === 0 && $tasks['free_decisions']['total'] === 0 && $tasks['my_tasks']['total'] === 0 && $tasks['quota']['total'] === 0 && $tasks['ssl']['total'] === 0 && $tasks['moved']['total'] === 0 && $tasks['down']['total'] === 0,
             'more' => array_values(array_filter([
                 ['label' => __('today.section_overdue'), 'url' => route('app.charges.index', ['onlyOverdue' => 1, 'hideArchived' => 1]), 'count' => $tasks['overdue']['total'], 'hidden' => $tasks['overdue']['total'] > count($tasks['overdue']['items'])],
                 ['label' => __('today.section_due_soon'), 'url' => route('app.charges.index', ['dueSoon' => 1, 'hideArchived' => 1]), 'count' => $tasks['due_soon']['total'], 'hidden' => $tasks['due_soon']['total'] > count($tasks['due_soon']['items'])],
                 ['label' => __('today.section_free_decisions'), 'url' => route('app.customers.index', ['awaitingFreeDecision' => 1]), 'count' => $tasks['free_decisions']['total'], 'hidden' => $tasks['free_decisions']['row_total'] > count($tasks['free_decisions']['items'])],
                 ['label' => __('today.section_my_tasks'), 'url' => route('app.tasks.index'), 'count' => $tasks['my_tasks']['total'], 'hidden' => $tasks['my_tasks']['total'] > count($tasks['my_tasks']['items'])],
             ], fn (array $section): bool => $section['hidden'])),
+            'domainMore' => $tasks['domains']['total'] - count($tasks['domains']['items']),
             'quotaMore' => $tasks['quota']['total'] - count($tasks['quota']['items']),
             'sslMore' => $tasks['ssl']['total'] - count($tasks['ssl']['items']),
             'movedMore' => $tasks['moved']['total'] - count($tasks['moved']['items']),
@@ -155,7 +156,7 @@ class Today extends Component
     }
 
     /**
-     * The sections as the rows of one table, in priority order (overdue, due soon, free services awaiting a decision,
+     * The sections as the rows of one table, in priority order (ending domains, overdue, due soon, free services awaiting a decision,
      * own tasks, sites that are down, hosting quota warnings, certificates, moved hostings).
      *
      * @param  array<string, mixed>  $tasks
@@ -164,6 +165,27 @@ class Today extends Component
     private function rows(array $tasks, BuildWhatsAppReminder $whatsApp): array
     {
         $rows = [];
+
+        foreach ($tasks['domains']['items'] as $item) {
+            $domain = (string) ($item->details['domain'] ?? '');
+            $expiresOn = $item->registration_expires_at->copy()->startOfDay();
+            $days = (int) Carbon::today(config('app.timezone'))->diffInDays($expiresOn, false);
+
+            $rows[] = [
+                'type' => 'domain',
+                'domain' => HostName::normalize($domain) ?? $domain,
+                'customer' => $item->customerService->customer,
+                'subject' => __('today.domain_subject', ['domain' => $domain]),
+                'date' => $expiresOn->format('d.m.Y'),
+                'status' => match (true) {
+                    $days < 0 => __('today.domain_expired'),
+                    $days === 0 => __('today.domain_today'),
+                    default => __('today.domain_days_left', ['count' => $days]),
+                },
+                'tone' => $days <= 7 ? 'red' : 'amber',
+                'amount' => __('money.empty'),
+            ];
+        }
 
         foreach ([...$tasks['overdue']['items'], ...$tasks['due_soon']['items']] as $charge) {
             $rows[] = [

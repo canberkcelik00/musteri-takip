@@ -15,10 +15,12 @@ use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 
 /**
- * The "Yapılacaklar" sections of the "Bugün" page (docs/UI.md §5), in priority order: overdue
+ * The "Yapılacaklar" sections of the "Bugün" page (docs/UI.md §5), in priority order: domain registrations
+ * that end within 30 days or already ended (G-19.5), then overdue
  * charges (oldest due date first), charges due within 7 days, then free services awaiting a
  * continuation decision, then the user's own open tasks (Faz 13), then hosting quota warnings (Faz 9), then
  * certificates that end within 14 days or already ended (G-16.3), then hostings whose domain points elsewhere (G-16.5), then sites that are down (G-16.6).
@@ -33,10 +35,16 @@ class ListTodayTasks
      */
     public const int SSL_WARNING_DAYS = 14;
 
+    /**
+     * A domain registration is listed this many days before it ends.
+     */
+    public const int DOMAIN_WARNING_DAYS = 30;
+
     public function __construct(private readonly ListUsageAlerts $listUsageAlerts) {}
 
     /**
      * @return array{
+     *     domains: array{items: Collection<int, CustomerServiceItem>, total: int},
      *     overdue: array{items: Collection<int, Charge>, total: int},
      *     due_soon: array{items: Collection<int, Charge>, total: int},
      *     free_decisions: array{items: Collection<int, CustomerService>, total: int, row_total: int},
@@ -52,6 +60,9 @@ class ListTodayTasks
         $money = $user->can(Permission::MoneyView->value);
 
         return [
+            'domains' => $user->can(Permission::ServicesView->value)
+                ? $this->domainSection($limit)
+                : ['items' => new Collection, 'total' => 0],
             'overdue' => $money
                 ? $this->chargeSection(fn (Builder $query): Builder => $query->scopes(['overdue', 'unarchivedCustomer']), $limit)
                 : ['items' => new Collection, 'total' => 0],
@@ -76,6 +87,27 @@ class ListTodayTasks
             'down' => $user->can(Permission::ServicesView->value)
                 ? $this->downSection($limit)
                 : ['items' => new Collection, 'total' => 0],
+        ];
+    }
+
+    /**
+     * Domains of active services (of customers not archived) whose registration, as the registry tells it, ends
+     * within DOMAIN_WARNING_DAYS days or already ended, the soonest first. The dates of the service and its charges
+     * play no part (G-19.5): a row stays until the registry answers with a later date.
+     *
+     * @return array{items: Collection<int, CustomerServiceItem>, total: int}
+     */
+    private function domainSection(int $limit): array
+    {
+        $query = fn (): Builder => CustomerServiceItem::query()
+            ->whereDate('registration_expires_at', '<=', Carbon::today(config('app.timezone'))->addDays(self::DOMAIN_WARNING_DAYS))
+            ->whereHas('customerService', fn (Builder $services): Builder => $services
+                ->where('status', CustomerServiceStatus::Active)
+                ->whereHas('customer', fn (Builder $customers): Builder => $customers->scopes(['notArchived'])));
+
+        return [
+            'items' => $query()->with('customerService.customer')->orderBy('registration_expires_at')->orderBy('id')->limit($limit)->get(),
+            'total' => $query()->count(),
         ];
     }
 
