@@ -961,6 +961,7 @@ class ComposerStaticInit45cfd8cb52957bc24f8f738bc9daa754
         'App\\Support\\Dns\\DnsLookup' => __DIR__ . '/../..' . '/app/Support/Dns/DnsLookup.php',
         'App\\Support\\Dns\\HostName' => __DIR__ . '/../..' . '/app/Support/Dns/HostName.php',
         'App\\Support\\Dns\\NameserverLookup' => __DIR__ . '/../..' . '/app/Support/Dns/NameserverLookup.php',
+        'App\\Support\\Dns\\PublicResolver' => __DIR__ . '/../..' . '/app/Support/Dns/PublicResolver.php',
         'App\\Support\\Dns\\Registration' => __DIR__ . '/../..' . '/app/Support/Dns/Registration.php',
         'App\\Support\\Dns\\RegistrationLookup' => __DIR__ . '/../..' . '/app/Support/Dns/RegistrationLookup.php',
         'App\\Support\\Dns\\TlsCertificate' => __DIR__ . '/../..' . '/app/Support/Dns/TlsCertificate.php',
