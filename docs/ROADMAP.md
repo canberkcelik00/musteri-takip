@@ -681,6 +681,10 @@ Karar (kullanıcı, U-42, T-188, U-43): uygulama `/mcp` adresinde bir MCP sunucu
   - Yapılacak: `PurgeCustomer` Action'ı, `purge-customer` penceresi, arşivli müşteri kartında düğme (U-46).
   - Kabul: Geçmişi olan arşivli müşteri tamamen silinir; arşivsiz silinemez; başka müşterinin kaydına dokunulmaz; iki izinden biri yoksa düğme yok ve pencere açılmaz; ad tutmazsa silinmez; hata olursa hiçbir şey silinmez (testli).
 
+- [x] **G-19.3 Site yoklamasında genel DNS** — Bağımlılık: G-16.6
+  - Yapılacak: `PublicResolver` (Cloudflare, ardından Google; DNS-over-HTTPS), `HttpProbe` bu adreslerle bağlanır, yönlendirmeler aynı yoldan çözülür, son çare sunucunun DNS'i (U-47).
+  - Kabul: Cloudflare'in verdiği IP ile bağlanılır; Cloudflare cevap vermezse Google'a sorulur; ikisine de ulaşılamazsa sunucunun DNS'i kullanılır; bilinmeyen ad "kapalı" sayılır; yönlendirilen ad da aynı yoldan çözülür (testli).
+
 ## Faz 7 ve sonrası
 
 Fiyat/tarih geçmişi, %50 ön ödeme kuralı ve sonraki fazların görevleri, sistem bir süre kullanıldıktan sonra yazılacak. Böylece gerçek kullanımdan çıkan ihtiyaçlar planlamaya dahil edilir.

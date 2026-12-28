@@ -6,6 +6,7 @@ use App\Support\Dns\HostName;
 use App\Support\Dns\RegistrationLookup;
 use App\Support\Dns\TlsCertificateLookup;
 use App\Support\Web\HttpProbe;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -86,8 +87,31 @@ it('does not read a certificate of an invalid host', function () {
     expect((new TlsCertificateLookup)->certificateOf('localhost'))->toBeNull();
 });
 
+/**
+ * The DNS-over-HTTPS answer of a public resolver; status 0 = no error, 2 = server failure, 3 = no such name.
+ *
+ * @param  list<string>  $addresses
+ */
+function dnsAnswer(array $addresses = ['5.2.85.113'], int $status = 0): PromiseInterface
+{
+    return Http::response([
+        'Status' => $status,
+        'Answer' => array_map(fn (string $address): array => ['type' => 1, 'data' => $address], $addresses),
+    ]);
+}
+
+/**
+ * Fakes the site requests, with Cloudflare answering every name.
+ *
+ * @param  array<string, mixed>  $sites
+ */
+function fakeSites(array $sites): void
+{
+    Http::fake(['https://1.1.1.1/*' => dnsAnswer(), ...$sites]);
+}
+
 it('reports a site that answers as up, whatever the page', function (int $status) {
-    Http::fake(['https://logi.com.tr/' => Http::response('x', $status)]);
+    fakeSites(['https://logi.com.tr/' => Http::response('x', $status)]);
 
     $result = (new HttpProbe)->probe('Logi.com.tr');
 
@@ -95,7 +119,7 @@ it('reports a site that answers as up, whatever the page', function (int $status
 })->with([200, 301, 403, 404]);
 
 it('reports a server error as down', function () {
-    Http::fake(['https://logi.com.tr/' => Http::response('x', 503)]);
+    fakeSites(['https://logi.com.tr/' => Http::response('x', 503)]);
 
     $result = (new HttpProbe)->probe('logi.com.tr');
 
@@ -103,7 +127,7 @@ it('reports a server error as down', function () {
 });
 
 it('falls back to plain HTTP when HTTPS cannot connect', function () {
-    Http::fake([
+    fakeSites([
         'https://logi.com.tr/' => fn () => throw new ConnectionException('cURL error 35: SSL connect error'),
         'http://logi.com.tr/' => Http::response('x', 200),
     ]);
@@ -115,7 +139,7 @@ it('falls back to plain HTTP when HTTPS cannot connect', function () {
 });
 
 it('reports a site nobody answers for as down with the reason, without throwing', function () {
-    Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out'));
+    fakeSites(['*logi.com.tr*' => fn () => throw new ConnectionException('cURL error 28: Operation timed out')]);
 
     $result = (new HttpProbe)->probe('logi.com.tr');
 
@@ -127,6 +151,90 @@ it('does not probe an invalid host', function () {
 
     expect((new HttpProbe)->probe('http://x'))->toBeNull();
     Http::assertNothingSent();
+});
+
+it('connects to the address Cloudflare gave, without asking Google', function () {
+    $pinned = null;
+    fakeSites(['https://logi.com.tr/' => function (Request $request, array $options) use (&$pinned) {
+        $pinned = $options['curl'][CURLOPT_RESOLVE] ?? null;
+
+        return Http::response('x');
+    }]);
+
+    expect((new HttpProbe)->probe('logi.com.tr')->up)->toBeTrue()
+        ->and($pinned)->toBe(['logi.com.tr:443:5.2.85.113']);
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '8.8.8.8'));
+});
+
+it('asks Google when Cloudflare does not give an answer', function (Closure $cloudflare) {
+    $pinned = null;
+    Http::fake([
+        'https://1.1.1.1/*' => $cloudflare,
+        'https://8.8.8.8/*' => dnsAnswer(['10.0.0.1', '10.0.0.2']),
+        'https://logi.com.tr/' => function (Request $request, array $options) use (&$pinned) {
+            $pinned = $options['curl'][CURLOPT_RESOLVE] ?? null;
+
+            return Http::response('x');
+        },
+    ]);
+
+    expect((new HttpProbe)->probe('logi.com.tr')->up)->toBeTrue()
+        ->and($pinned)->toBe(['logi.com.tr:443:10.0.0.1,10.0.0.2']);
+})->with([
+    'unreachable' => [fn () => throw new ConnectionException('timed out')],
+    'error page' => [fn () => Http::response('oops', 500)],
+    'server failure' => [fn () => dnsAnswer([], 2)],
+]);
+
+it('leaves the name to the server DNS when neither public resolver can be reached', function () {
+    $pinned = 'not asked';
+    Http::fake([
+        'https://1.1.1.1/*' => fn () => throw new ConnectionException('timed out'),
+        'https://8.8.8.8/*' => fn () => throw new ConnectionException('timed out'),
+        'https://logi.com.tr/' => function (Request $request, array $options) use (&$pinned) {
+            $pinned = $options['curl'][CURLOPT_RESOLVE] ?? null;
+
+            return Http::response('x');
+        },
+    ]);
+
+    expect((new HttpProbe)->probe('logi.com.tr')->up)->toBeTrue()->and($pinned)->toBeNull();
+});
+
+it('reports a name the public resolvers do not know as down, without asking the site', function (int $status) {
+    Http::fake([
+        'https://1.1.1.1/*' => dnsAnswer([], $status),
+        'https://8.8.8.8/*' => dnsAnswer([], $status),
+    ]);
+
+    $result = (new HttpProbe)->probe('logi.com.tr');
+
+    expect($result->up)->toBeFalse()->and($result->reason)->toBe('Alan adı bulunamadı: logi.com.tr');
+    Http::assertNotSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://logi.com.tr'));
+})->with(['no such name' => 3, 'no address' => 0, 'server failure everywhere' => 2]);
+
+it('resolves the host of a redirect the same way', function () {
+    $pinned = null;
+    fakeSites([
+        'https://logi.com.tr/' => Http::response('', 301, ['Location' => 'https://www.logi.com.tr/tr']),
+        'https://www.logi.com.tr/tr' => function (Request $request, array $options) use (&$pinned) {
+            $pinned = $options['curl'][CURLOPT_RESOLVE] ?? null;
+
+            return Http::response('x');
+        },
+    ]);
+
+    expect((new HttpProbe)->probe('logi.com.tr')->status)->toBe(200)
+        ->and($pinned)->toBe(['www.logi.com.tr:443:5.2.85.113']);
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://1.1.1.1/') && $request['name'] === 'www.logi.com.tr');
+});
+
+it('reports a redirect loop as down', function () {
+    fakeSites(['https://logi.com.tr/' => Http::response('', 302, ['Location' => '/'])]);
+
+    $result = (new HttpProbe)->probe('logi.com.tr');
+
+    expect($result->up)->toBeFalse()->and($result->reason)->toBe('Site çok fazla yönlendirme yapıyor.');
 });
 
 it('parses an RDAP answer', function () {

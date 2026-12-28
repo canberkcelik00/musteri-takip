@@ -48,6 +48,10 @@ return [
             'monitoring' => 'Politika "none": yalnız izleme yapılıyor, sahte e-postalar engellenmiyor. Her şey düzgün çalışınca "quarantine" ya da "reject" yapın.',
         ],
     ],
+    'probe' => [
+        'not_found' => 'Alan adı bulunamadı: :host',
+        'too_many_redirects' => 'Site çok fazla yönlendirme yapıyor.',
+    ],
     'type' => [
         'a' => 'A',
         'aaaa' => 'AAAA',
