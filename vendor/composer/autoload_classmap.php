@@ -344,6 +344,7 @@ return array(
     'App\\Support\\Dns\\DnsLookup' => $baseDir . '/app/Support/Dns/DnsLookup.php',
     'App\\Support\\Dns\\HostName' => $baseDir . '/app/Support/Dns/HostName.php',
     'App\\Support\\Dns\\NameserverLookup' => $baseDir . '/app/Support/Dns/NameserverLookup.php',
+    'App\\Support\\Dns\\PublicResolver' => $baseDir . '/app/Support/Dns/PublicResolver.php',
     'App\\Support\\Dns\\Registration' => $baseDir . '/app/Support/Dns/Registration.php',
     'App\\Support\\Dns\\RegistrationLookup' => $baseDir . '/app/Support/Dns/RegistrationLookup.php',
     'App\\Support\\Dns\\TlsCertificate' => $baseDir . '/app/Support/Dns/TlsCertificate.php',
